@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents when working with code in this repository.
 
 ## Commands
 
@@ -30,41 +30,40 @@ This is a solo repo — **never open pull requests**. Feature branches (e.g. `pr
 
 User-facing pages live under `src/app/(app)/` with a shared layout (single-page overview + detail routes):
 
-- `/` — Overview (home): brief, work, education, and project sections
+- `/` — Home: a short hand-written intro in `src/app/(app)/page.tsx`. It does not list the content yet
 - `/work/[slug]` — Experience detail (MDX)
 - `/edu/[slug]` — Education detail (MDX)
 - `/project/[slug]` — Project detail (MDX)
+- `/writing/[slug]` — Writing (MDX)
 
-Listing pages and `/explore` were removed in the redesign. Home-page section data (titles, years, slugs, and stacked thumbnail images) is defined statically in `src/app/(app)/_components/content.ts` — it is NOT derived from `profile.json` or from the MDX content directories. To change what appears on the home page, edit that file.
+Listing pages and `/explore` were removed in the redesign.
 
 ### Content system
 
 All portfolio content lives in `src/contents/`:
 
 - `profile.json` — Central config: `url` (the canonical site origin, `https://hibatillah.com` — cascades to `metadataBase`, canonical URLs, OG image URLs, `sitemap.ts`, `json-ld.tsx`, and the robots.txt `Host:`/`Sitemap:` lines, so changing it re-points the whole site), name, description, `twitterHandle` (e.g. `@handle`), and social links. Referenced in `next.config.ts` for `/links/:label` redirects (`mailto:` entries are filtered out). The `featured` field exists but the current home page does not read from it — it's vestigial.
-- `edu/`, `work/`, `projects/` — MDX files with YAML frontmatter matching types in `src/lib/types.ts`.
+- `edu/`, `work/`, `projects/`, `writings/` — MDX files with YAML frontmatter matching types in `src/lib/types.ts`. The filename is the slug, and the page route (`/project/<slug>`, `/writing/<slug>`) must use the same slug.
 
 Content is loaded via two server functions in `src/lib/contents.ts`:
 
 - `getContentByCategory<T>(category)` — Returns all frontmatter objects for a category
 - `getContentData<T>(category, slug)` — Returns `{ Content, data }` for a specific MDX file. Throws a readable error if the slug doesn't exist.
 
-`ContentCategory` is `"edu" | "work" | "projects"`. MDX frontmatter is exported as `frontmatter` via `remark-mdx-frontmatter`. Type definitions (`Experience`, `Education`, `Project`) are in `src/lib/types.ts`.
+`ContentCategory` is `"edu" | "work" | "projects" | "writings"`. MDX frontmatter is exported as `frontmatter` via `remark-mdx-frontmatter`. Type definitions (`Experience`, `Education`, `Project`, `Writing`) are in `src/lib/types.ts`. Renaming a slug needs a redirect in `next.config.ts` (see `renamedProjects`).
 
-### Images
+### Images and figures
 
-Local detail-page and home-page images live under `src/static/{edu,work,project}/` and are imported as `StaticImageData` (Next.js handles blur placeholders automatically for static imports).
+Local images live under `src/static/{edu,work,project}/` and are imported as `StaticImageData` (Next.js makes blur placeholders for static imports). There is no remote image CDN, so `next.config.ts` has no `images.remotePatterns`. `sharp` stays for production image optimization.
 
-The `RemoteImage` type (`src/lib/types.ts`) describes a remote image plus its precomputed thumbhash blur (`{ src, width, height, blurData?, error? }`); `Project.thumbnail` uses it. `ImageFrame` (`src/components/image-frame.tsx`) accepts a `RemoteImage` and decodes its `blurData` to a `blurDataURL` for `next/image`.
+Figures in MDX come from two sources:
 
-To decode a thumbhash blur on the client, use `decodeThumbhash` from `@/lib/thumbhash` (which wraps `thumbHashToDataURL`) and pass the result as `blurDataURL` on `next/image`.
-
-> The former `src/lib/remote-image.ts` server helpers (`getRemoteImage`/`getRemoteImages`) and the `use-remote-image` client hook were removed as dead code — nothing produced `RemoteImage` objects through them. There is **no remote image CDN**: every thumbnail is a local static import, so `next.config.ts` has no `images.remotePatterns`. The `RemoteImage` type and `Project.thumbnail` field remain typed but unused. `sharp` is retained for Next.js production image optimization of the local static images.
+- **mdxcn components**, registered in `src/mdx-components.tsx`: `Callout`, `GraphBoard`, `GraphCheck`, `GraphFlow`, `GraphRank`, `GraphSpec`, `GraphTable`, `GraphTimeline`, `GraphTree`, `Quote`, `Terminal`. Every figure is borderless through the wrapper. Visual rules are in `DESIGN.md` under "Figures".
+- **`<LayeredFigure name="x" />`**, a hoverable SVG. It reads `public/figures/x/` and needs exactly `x.svg`, `x.layers.json` and `x-annotated.png`. Every layer id in the JSON must exist in the SVG, or loading throws. Details are in `src/lib/layered-figure.ts`.
 
 ### UI components
 
 - `src/components/ui/` — shadcn-style primitives (built on **Base UI** `@base-ui/react`, not Radix). Custom SVG icon components live under `src/components/ui/svgs/`.
-- `src/components/image-frame.tsx` — `ImageFrame` is a polaroid-style frame with optional preset `offset` (translate + rotate) from `STACK_OFFSETS`, plus `spread`, `apply` (`rest`/`hover`/`both`), `transform` (`translate`/`rotate`/`both`), and `trigger` (`group`/`self`) props. Pair with `ImageFrameGrid` (`layout="grid" | "stack"`) for layouts like the home-page section thumbnails. Hover transforms are driven by data attributes + arbitrary Tailwind transform classes — do not move them into inline styles (specificity will break the hover variant).
 - `src/components/contents.tsx` — MDX component overrides. `Heading2` and `Heading3` slugify their text children (via `slugify` in `@/lib/utils`) and render as `motion.a` with `href="#slug"` so each heading is a self-anchor with a hover link icon.
 - Animations use **Motion** (`motion/react`) with stagger variants from `@/lib/animations`. Use `motion.create(Component)` to wrap third-party components.
 - Theme switching via `@ecosy/next-themes` (a React 19-compatible fork).
@@ -93,10 +92,10 @@ The root `metadata` in `src/app/layout.tsx` uses a title template: `{ default: p
 Beyond search SEO, the site exposes machine-readable representations for autonomous agents:
 
 - **`/llms.txt`** (`src/app/llms.txt/route.ts`) — a curated, grouped markdown map of the site (per [llmstxt.org](https://llmstxt.org)), generated from the MDX content via `getContentByCategory`. Each entry links to the page's `.md` endpoint. Discovered by convention at the root.
-- **Markdown endpoints** — `/project/<slug>.md`, `/work/<slug>.md`, `/edu/<slug>.md` return the raw MDX (frontmatter + prose, ESM `import`s stripped) as `text/markdown`. Served by `src/app/raw/[type]/[slug]/route.ts`, reached via `*.md` → `/raw/[type]/[slug]` rewrites in `next.config.ts` (the handler's `TYPE_TO_CATEGORY` maps `project→projects`, `work→work`, `edu→edu`). The page-route slug must equal the MDX filename for both the page and its `.md` endpoint to resolve.
+- **Markdown endpoints** — `/project/<slug>.md`, `/work/<slug>.md`, `/edu/<slug>.md`, `/writing/<slug>.md` return the raw MDX (frontmatter + prose, ESM `import`s stripped) as `text/markdown`. Served by `src/app/raw/[type]/[slug]/route.ts`, reached via `*.md` → `/raw/[type]/[slug]` rewrites in `next.config.ts` (the handler's `TYPE_TO_CATEGORY` maps `project→projects`, `work→work`, `edu→edu`, `writing→writings`). The page-route slug must equal the MDX filename for both the page and its `.md` endpoint to resolve.
 - **Self-advertised alternates** — each detail page's `generateMetadata` sets `alternates.types["text/markdown"]` so the rendered HTML carries `<link rel="alternate" type="text/markdown" href="…/<slug>.md">` (the web-standard way to point agents at the markdown version). A page-level `alternates` replaces the inherited root one, so each detail page re-declares its own `canonical` there too.
 - **`Link` response headers (RFC 8288)** — `headers()` in `next.config.ts` adds an HTTP `Link` header so agents discover the machine-readable representations without parsing HTML: home → `</llms.txt>; rel="describedby"`, each detail page → `</<type>/<slug>.md>; rel="alternate"; type="text/markdown"` (the header twin of the in-HTML alternate; Next interpolates the `:slug` source param into the header value).
-- **Markdown content negotiation** (`src/proxy.ts` — Next 16 renamed the `middleware` file convention to `proxy`; the exported fn is `proxy`, `config.matcher` unchanged) — when a request carries `Accept: text/markdown`, the proxy rewrites (URL-preserving) `/` → `/llms.txt` and `/project|work|edu/<slug>` → `/raw/<type>/<slug>`. Browsers (`Accept: text/html`) fall through to HTML. The matcher's `[^/.]+` excludes `<slug>.md` paths (those go through the `next.config.ts` rewrites instead). `llms.txt`'s route branches its `Content-Type` on the same `Accept` header so direct human visits stay `text/plain` (viewable) while negotiated requests get `text/markdown`; both it and the raw handler send `Vary: Accept`.
+- **Markdown content negotiation** (`src/proxy.ts` — Next 16 renamed the `middleware` file convention to `proxy`; the exported fn is `proxy`, `config.matcher` unchanged) — when a request carries `Accept: text/markdown`, the proxy rewrites (URL-preserving) `/` → `/llms.txt` and `/project|work|edu|writing/<slug>` → `/raw/<type>/<slug>`. Browsers (`Accept: text/html`) fall through to HTML. The matcher's `[^/.]+` excludes `<slug>.md` paths (those go through the `next.config.ts` rewrites instead). `llms.txt`'s route branches its `Content-Type` on the same `Accept` header so direct human visits stay `text/plain` (viewable) while negotiated requests get `text/markdown`; both it and the raw handler send `Vary: Accept`.
 
 ### Key conventions
 
@@ -114,9 +113,16 @@ Beyond search SEO, the site exposes machine-readable representations for autonom
 
 ### Adding new content
 
-To add a new project/experience/education, create an MDX file in the appropriate `src/contents/` subdirectory (`projects/`, `work/`, `edu/`) with YAML frontmatter matching the corresponding TypeScript interface in `src/lib/types.ts`. The slug is derived from the filename.
+Create an MDX file in the matching `src/contents/` subdirectory with frontmatter that matches its type in `src/lib/types.ts`. The slug is the filename, and the new page appears in `sitemap.ts` and `llms.txt` by itself. Add a static-image import only if the page needs one.
 
-To surface a new item on the home page, add a static-image import and entry to the relevant array (`works`, `educations`, or `projects`) in `src/app/(app)/_components/content.ts`.
+### Writing content
+
+Copy on this site is the owner's own voice and facts, so these rules come before style:
+
+- **Voice.** Write explanations and stories with the local `hibatillah-tone` skill (`.claude/skills/hibatillah-tone/`, not tracked), then run `uv run python -I .claude/skills/hibatillah-tone/check-voice.py <files>` until it prints `clean`. Not for code, comments, commits or chat.
+- **Facts.** Use only what comes from a repository, a published page, or the owner's message. Add no reason, result or judgment to make a sentence flow. Every number carries its date, machine or sample size, and every status (paused, never adopted, not live) stays in its own sentence.
+- **Privacy.** `.claude/hidden-names.md` is private and gitignored: never copy its contents into a tracked file. It lists the hidden names (clients, offices, hospitals, codenames); never write them in copy, slugs, filenames, alt text or metadata.
+- **Review.** After editing copy, run the `content-reviewer` subagent (`.claude/agents/`, not tracked), then `bun fmt` and `bun check`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -34,7 +34,7 @@ const components: MDXComponents = {
 		<Link href={href}>{children}</Link>
 	),
 
-	// mdxcn figures; specs live in PORTFOLIO-PLAN.md section 8.
+	// mdxcn figures; see DESIGN.md "Figures (mdxcn)".
 	Callout,
 	GraphBoard,
 	GraphCheck,

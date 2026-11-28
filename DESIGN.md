@@ -216,7 +216,7 @@ Focus is a 2px ring in `{colors.ring}` at 50% opacity.
 
 ## Figures (mdxcn)
 
-Project pages draw small charts and diagrams from characters with the mdxcn component library (copied into the repo with the shadcn CLI; the figure list and data live in `PORTFOLIO-PLAN.md` section 8). Installed Nov 11, 2026: `GraphCheck`, `GraphFlow`, `GraphTimeline`, `GraphTree`, `GraphTable`, `GraphRank`, `GraphBoard`, `GraphSpec`, `Callout`, `Terminal`, plus the shared frame and `withMdxcn`. Files are in `src/components/` (`graph-*.tsx`, `callout.tsx`, `terminal.tsx`), `src/components/ui/graph-frame.tsx` and `graph-arrow.tsx`, and `src/lib/` (`graph-markdown.ts`, `graph-motion.ts`, `mdx.tsx`). They are registered in `src/mdx-components.tsx`.
+Project pages draw small charts and diagrams from characters with the mdxcn component library (copied into the repo with the shadcn CLI; each figure's data comes from the repository or document it describes). Installed Nov 11, 2026: `GraphCheck`, `GraphFlow`, `GraphTimeline`, `GraphTree`, `GraphTable`, `GraphRank`, `GraphBoard`, `GraphSpec`, `Callout`, `Terminal`, plus the shared frame and `withMdxcn`. Files are in `src/components/` (`graph-*.tsx`, `callout.tsx`, `terminal.tsx`), `src/components/ui/graph-frame.tsx` and `graph-arrow.tsx`, and `src/lib/` (`graph-markdown.ts`, `graph-motion.ts`, `mdx.tsx`). They are registered in `src/mdx-components.tsx`.
 
 Figures do not get their own palette. mdxcn reads six CSS variables, and `globals.css` points each one at an existing token in `:root` only, so `.dark` follows the token values and no figure-specific dark values exist:
 
