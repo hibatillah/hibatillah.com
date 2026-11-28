@@ -13,13 +13,18 @@ const nextConfig: NextConfig = {
 		agentUpgrade: "security",
 	},
 	redirects: () => {
-		return Object.entries(profile.links)
+		const renamedProjects = [
+			{ source: "/project/notch", destination: "/project/foldline", permanent: true },
+			{ source: "/project/notch.md", destination: "/project/foldline.md", permanent: true },
+		]
+		const socialLinks = Object.entries(profile.links)
 			.filter(([, url]) => !url.startsWith("mailto:"))
 			.map(([label, url]) => ({
 				source: `/links/${label}`,
 				destination: url,
 				permanent: true,
 			}))
+		return [...renamedProjects, ...socialLinks]
 	},
 	rewrites: async () => [
 		{ source: "/project/:slug.md", destination: "/raw/project/:slug" },

@@ -13,11 +13,11 @@ My official role is AI programmer, since February 2026. I work on two things. On
 
 ## Device-control API
 
-This is a Python and Django service that runs on a mini PC in each meeting room. The company already has a smart-meeting app, built in Laravel and not by me. My API connects that app to the room's hardware.
+This is a Python and Django service that runs on a mini PC in each meeting room. The company already has room control apps, built in Laravel and not by me. My API connects those apps to the room's hardware.
 
 <GraphFlow title="API">
 
-smart-meeting app (Laravel) → Django API on the mini PC → attendance devices (WebSocket)
+room control apps (Laravel) → Django API on the mini PC → attendance devices (WebSocket)
 
 Django API on the mini PC → meeting screen through its converter (TCP)
 
@@ -28,7 +28,7 @@ The API handles two kinds of hardware:
 - **Attendance devices** (face scan, fingerprint, RFID card, QR) over WebSocket. The same device can also open the door to internal rooms for registered employees.
 - **The interactive flat panel**, the meeting screen. I control power, volume, brightness, and contrast over TCP, through its converter.
 
-Speakers are planned, and I'm still waiting for the hardware. The API is close to finished but not in use yet, so I call it in development.
+Speakers, and the rest of the room (air conditioner, lamp, conferencing screen), are planned, and I'm still waiting for the hardware. The API is close to finished but not in use yet, so I call it in development.
 
 ## Computer vision
 

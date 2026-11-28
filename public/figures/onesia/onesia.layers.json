@@ -1,9 +1,9 @@
 {
-	"title": "Onesia room hardware and CCTV pipeline",
+	"title": "Onesia meeting room hardware",
 	"mode": "legend",
 	"inactive": "group",
 	"autoplay": true,
-	"note": "Concept figure. My part is the REST API on the mini PC and the CCTV pipeline. The devices and the room control apps already existed.",
+	"note": "Concept figure of the full room plan. My part is the REST API on the mini PC. The room control apps already existed, and the devices are generic shapes, not the real models.",
 	"layers": [
 		{
 			"id": "app",
@@ -21,9 +21,24 @@
 			"description": "Connected over TCP, through its converter. The API controls power, volume, brightness and contrast of the interactive flat panel."
 		},
 		{
-			"id": "cv",
-			"title": "CCTV pipeline",
-			"description": "A camera feeds 8 detectors, which produce events and reports. It detects people and vehicles on live CCTV in real time. A new detector plugs in without touching the rest."
+			"id": "ac",
+			"title": "Air conditioner",
+			"description": "Wired to the mini PC. The room's AC is controlled through the same API."
+		},
+		{
+			"id": "led",
+			"title": "LED lamp",
+			"description": "Wired to the mini PC. The room light is controlled through the same API."
+		},
+		{
+			"id": "conf",
+			"title": "Video conferencing screen",
+			"description": "Wired to the mini PC. An all-in-one screen with a gooseneck mic for the meeting."
+		},
+		{
+			"id": "audio",
+			"title": "Speaker and amplifier",
+			"description": "Wired to the mini PC. The amplifier drives the speaker, so the API reaches the speaker through the amplifier."
 		}
 	]
 }
