@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Hibatillah
-description: "A neutral UI-component system with one deliberately scarce accent. Everything is gray on a near-white background except `primary`, a saturated blue reserved for primary actions, active states, and links. Geist carries all reading text, Geist Mono carries code and micro-labels, and Calloveya is the portfolio wordmark only."
+description: "A neutral UI-component system with one deliberately scarce accent. Everything is gray on a near-white background except `primary`, a saturated blue reserved for primary actions, active states, and links. Geist carries all reading text, Geist Mono carries code, dates and micro-labels, and Caveat is the handwriting on the home prints."
 
 colors:
   background: "oklch(0.99 0 0)"
@@ -142,12 +142,12 @@ components:
 
 A component library, not a page layout. The system is neutral: every surface, text, and border is a gray, and exactly one saturated color (`primary`, blue) marks interaction. Components share one control height (32px) and one control radius (`{rounded.lg}`) so buttons and inputs align on a form row.
 
-Page-level layout and the polaroid `ImageFrame` motif from the previous version are out of scope for this document. Styling in the codebase will be migrated to this system separately.
+The page layout (layout A2) is described under "Site layout" below. The polaroid `ImageFrame` motif from the previous version is gone.
 
 **Known gaps** (do not fill in without the real values):
 
-- No dark theme is modeled. Only light tokens are defined here; ask for the real dark values before documenting dark-mode support.
-- The `Calloveya` font file is not part of this spec; `display` falls back to generic `cursive` outside the app.
+- Dark values are not modeled here. They live in `.dark` in `src/app/globals.css` (background `oklch(0.22 0 0)`, panel `0.28`, card and popover `0.27`, muted foreground `0.75`). Copy them from there, do not invent new ones.
+- The `Calloveya` font is still loaded, but no component uses it now. `display` falls back to generic `cursive` outside the app.
 
 ## Colors
 
@@ -167,8 +167,9 @@ All neutrals have chroma 0.
 ## Typography
 
 - **Geist** carries every heading (`h1`–`h6`) and all body text.
-- **Geist Mono** carries code and uppercase micro-labels (mono + uppercase + wide tracking).
-- **Calloveya** (`display`) is the portfolio wordmark only. Never use it for body, UI, or component text.
+- **Geist Mono** carries code, dates and uppercase micro-labels. Rail section labels and rail dates are `font-mono text-xs uppercase`.
+- **Caveat** is the handwriting on the home prints and the "my newest project" note. Nowhere else.
+- **Calloveya** (`display`) is reserved for a wordmark. It is unused right now. Never use it for body, UI, or component text.
 
 Rendered prose (MDX, markdown) uses shadcn Typeset: `src/app/typeset.css` plus the `typeset-portfolio` preset, which sets Geist for body and headings, Geist Mono for code, `1.75` leading and `1.25em` flow, and overrides `h1` to `1.5em`. The other heading sizes and weights in the table below are Typeset defaults.
 
@@ -241,6 +242,17 @@ Rules:
 - **Motion** is built into the components (about 220 ms, transform and opacity). Do not add loops or pulses.
 - **Do not restyle** the figure internals. Change the token mapping above, or the `frame` and `palette` props, instead.
 
+## Site layout (A2)
+
+Styles are in `src/components/site/site.css` (class prefix `a2-`). Desktop starts at 64rem.
+
+- **Shell.** A two-column grid at `100svh`: the rail is `27.5rem`, the panel takes the rest. Nothing scrolls on the page itself.
+- **Rail.** `32px 40px` padding, no scroll. Profile, bio and the sections sit at the top, and the social links stick to the bottom. Row titles are regular weight, the role is `muted-foreground`, and the year is mono uppercase `text-xs`. Hover and active rows get `foreground` at 4%.
+- **Panel.** `--panel` background (`oklch(0.97 0 0)` light), 1px line at `foreground` 10%, `16px` radius, and `12px` margin on top, right and bottom, so the right gap matches the top and bottom. Detail pages scroll inside the panel with a thin scrollbar.
+- **Home.** A dotted board (1px dots every 18px) with five prints. One design unit `--u` is a pixel of the 988 x 856 panel at 1440 x 880, and every print size is a multiple of it. Prints are white paper with a soft shadow, tilted a few degrees, and scale to 1.03 on hover or when their rail row is hovered.
+- **Detail.** A `42rem` column with `64px 48px` padding. The figure sits in a `14px` box on `card` near the top, then the meta list, the description and the MDX body at 0.9375rem.
+- **Phone.** The home page shows either the rail or the figures, switched by a pill. Detail pages sit on `background` with a back bar.
+
 ## Do's and Don'ts
 
 ### Do
@@ -254,7 +266,7 @@ Rules:
 ### Don't
 
 - Don't introduce a second saturated color for emphasis.
-- Don't use Calloveya (`display`) outside the portfolio wordmark.
+- Don't use Calloveya (`display`) outside a wordmark, or Caveat outside the home prints.
 - Don't give `Input` a filled `muted` background; inputs stay transparent.
 - Don't give `Card` the standard `border` color or a drop shadow.
-- Don't invent dark-mode values; they are not yet specified.
+- Don't invent dark-mode values; take them from `.dark` in `globals.css`.

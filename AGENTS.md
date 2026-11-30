@@ -8,13 +8,16 @@ This project uses **Bun** as the package manager (required ≥1.4.4, Node ≥24.
 
 ```bash
 bun dev          # Start development server
-bun build        # Production build
+bun run build    # Production build
+bun run start    # Serve the production build
 bun check        # Typecheck (Bun built-in, TS 7); never add a `tsc` script
 bun lint         # oxlint (type-aware, @shadcn/lint plugin)
 bun lint:fix     # oxlint --fix
 bun fmt          # Bun built-in formatter (config in bunfig.toml)
 bun fmt --check  # check formatting without writing
 ```
+
+react-grab loads in development, and in a production build only when `NEXT_PUBLIC_REACT_GRAB=true` is set at build time (`NEXT_PUBLIC_REACT_GRAB=true bun run build`, then `bun run start`).
 
 Pre-commit hook (husky) runs `lint-staged` (`oxlint --fix` + `bun fmt` on staged files), then `bun check` and `bun run build`.
 
@@ -28,15 +31,25 @@ This is a solo repo — **never open pull requests**. Feature branches (e.g. `pr
 
 ### Route structure
 
-User-facing pages live under `src/app/(app)/` with a shared layout (single-page overview + detail routes):
+User-facing pages live under `src/app/(app)/`. Its layout renders `SiteFrame` (`src/components/site/site-frame.tsx`), which wraps every page in the shell:
 
-- `/` — Home: a short hand-written intro in `src/app/(app)/page.tsx`. It does not list the content yet
+- `/` — Home: a table of five figure prints (`src/components/site/figure-table.tsx`) in the panel
 - `/work/[slug]` — Experience detail (MDX)
 - `/edu/[slug]` — Education detail (MDX)
 - `/project/[slug]` — Project detail (MDX)
 - `/writing/[slug]` — Writing (MDX)
 
-Listing pages and `/explore` were removed in the redesign.
+Listing pages, `/explore` and the experimental `/layout/b` and `/layout/c` routes were removed.
+
+### Site shell (layout A2)
+
+Files are in `src/components/site/`, styles in `site.css` (class prefix `a2-`). Desktop starts at 64rem (`lg`).
+
+- `shell.tsx` (client) — fixed rail on the left, one rounded panel on the right (`a2-home` or `a2-detail`). On phones the home page switches between the rail and the figures with a pane pill, and detail pages get a back bar. It holds a React context with the phone pane and the `highlighted` slug, which links a rail row to its print.
+- `rail.tsx` — name, role, bio, then the sections Writing, Work, Projects, Education, with the social links stuck to the bottom. The rail never scrolls on desktop, so when it does not fit, drop content. Rows come from `getSiteIndex()` in `src/lib/site-index.ts`. Labels and years come from `railLabel` and `railYear` in `src/lib/site-types.ts`.
+- `figure-table.tsx` + `print.tsx` — the home prints. Positions are percentages of the panel (`PRINTS`), and sizes scale with `--u` on a `container-type: size` stage. Each print shows the page's figure inline via `figure.tsx` (a cached `readFile` of the SVG, so it is fine under Cache Components).
+- `detail.tsx` — every detail page: title, subtitle, the interactive `LayeredFigure` at the top, a meta list, description, stack chips, then the MDX body with its own `<LayeredFigure>` suppressed.
+- `not-found.tsx` also renders inside `SiteFrame`.
 
 ### Content system
 
@@ -54,7 +67,7 @@ Content is loaded via two server functions in `src/lib/contents.ts`:
 
 ### Images and figures
 
-Local images live under `src/static/{edu,work,project}/` and are imported as `StaticImageData` (Next.js makes blur placeholders for static imports). There is no remote image CDN, so `next.config.ts` has no `images.remotePatterns`. `sharp` stays for production image optimization.
+Local images live under `src/static/{edu,work,project}/` and can be imported as `StaticImageData` (Next.js makes blur placeholders for static imports). No page imports one at the moment. There is no remote image CDN, so `next.config.ts` has no `images.remotePatterns`. `sharp` stays for production image optimization.
 
 Figures in MDX come from two sources:
 
@@ -64,24 +77,24 @@ Figures in MDX come from two sources:
 ### UI components
 
 - `src/components/ui/` — shadcn-style primitives (built on **Base UI** `@base-ui/react`, not Radix). Custom SVG icon components live under `src/components/ui/svgs/`.
-- `src/components/contents.tsx` — MDX component overrides. `Heading2` and `Heading3` slugify their text children (via `slugify` in `@/lib/utils`) and render as `motion.a` with `href="#slug"` so each heading is a self-anchor with a hover link icon.
-- Animations use **Motion** (`motion/react`) with stagger variants from `@/lib/animations`. Use `motion.create(Component)` to wrap third-party components.
+- `src/mdx-components.tsx` — MDX component map. The wrapper is `div.mdx-content` inside a borderless `GraphFrameProvider`. `ImageFrame`, `ImageFrameGrid` and `TextLink` are placeholder stand-ins until no page uses them. Headings render as plain tags (no self-anchors).
+- **Motion** (`motion/react`) drives the mdxcn figure animations, under a root `MotionConfig reducedMotion="user"`. `@/lib/animations` is currently unused.
 - Theme switching via `@ecosy/next-themes` (a React 19-compatible fork).
-- Keyboard shortcuts via `react-hotkeys-hook` are scoped to the logo and theme switcher only (the old 1/2/3 route-nav shortcuts were removed with `navigation.tsx`).
 
 ### Fonts
 
-Three fonts are loaded in `src/app/layout.tsx`:
+Four fonts are loaded in `src/app/layout.tsx`:
 
 - `Geist` (sans) and `Geist_Mono` from `next/font/google`, exposing `--font-geist-sans` and `--font-geist-mono`.
-- `Calloveya` (signature script) from `next/font/local` at `src/static/fonts/Calloveya.woff2`. The next/font CSS variable is `--font-calloveya-raw`; the Tailwind theme remaps it to `--font-calloveya` in `globals.css` (the rename avoids a self-referencing CSS variable). Use the `font-calloveya` Tailwind utility.
+- `Caveat` from `next/font/google` (`--font-caveat`), the handwriting on the home prints and the note.
+- `Calloveya` (signature script) from `next/font/local` at `src/static/fonts/Calloveya.woff2`. The next/font CSS variable is `--font-calloveya-raw`; the Tailwind theme remaps it to `--font-calloveya` in `globals.css` (the rename avoids a self-referencing CSS variable). Use the `font-calloveya` Tailwind utility. No component uses it at the moment.
 
 ### SEO & metadata
 
 The root `metadata` in `src/app/layout.tsx` uses a title template: `{ default: profile.name, template: "%s | ${profile.title}" }`. Detail pages pass `title`/`description` from their `generateMetadata` and inherit the brand suffix; each also sets a top-level `description`.
 
 - **Structured data** — `src/components/json-ld.tsx` exports `JsonLd` (one `application/ld+json` `@graph` of `Person` + `WebSite` + `ProfilePage` from `profile.json`, with `sameAs` linking social profiles; rendered once in the root layout body — the entity grounding that lets answer engines attribute the site to the name) and `BreadcrumbJsonLd` (a `BreadcrumbList` rendered by each detail page as a flat `Home › <title>` trail — there is no category listing page, so never link a non-existent `/projects`).
-- **OG images** — generated with `next/og` (`ImageResponse` + Satori) via a shared renderer in `src/lib/og.tsx` (`renderOgImage`, `OgFrame`, `OG_SIZE`, `OG_CONTENT_TYPE`; `OgFrameProps` is `{ eyebrow, title, description }`). Route files: `src/app/opengraph-image.tsx` (home) and `src/app/(app)/{project,work,edu}/[slug]/opengraph-image.tsx` (per-item, data via `getContentData`). Fonts load from bundled **`.ttf`** files in `src/static/fonts/og/` (Satori cannot read the `.woff2` used elsewhere). Next serves dynamic OG images at a hashed URL (e.g. `opengraph-image-1shh5a?<hash>`), not the clean path.
+- **OG images** — generated with `next/og` (`ImageResponse` + Satori) via a shared renderer in `src/lib/og.tsx` (`renderOgImage`, `OgFrame`, `OG_SIZE`, `OG_CONTENT_TYPE`; `OgFrameProps` is `{ eyebrow, title, description }`). Route files: `src/app/opengraph-image.tsx` (home) and `src/app/(app)/{project,work,edu,writing}/[slug]/opengraph-image.tsx` (per-item, data via `getContentData`). Fonts load from bundled **`.ttf`** files in `src/static/fonts/og/` (Satori cannot read the `.woff2` used elsewhere). Next serves dynamic OG images at a hashed URL (e.g. `opengraph-image-1shh5a?<hash>`), not the clean path.
   - **Satori `tw` caveat**: Satori supports only a subset of Tailwind. Arbitrary `font-[...]` (font-family), arbitrary `tracking-[...]` (letter-spacing), `text-pretty`, and `-950` color shades are **silently dropped**. Use inline `style` for `fontFamily` and `letterSpacing`; everything else (sizes, named + arbitrary `bg-[#hex]`/`text-[#hex]` colors, `leading-[...]`) works via `tw`. The `tw` prop is enabled by a `declare module "react"` augmentation in `og.tsx`.
 - **`manifest.ts`** — minimal web manifest (`display: "browser"`, not a PWA), theme/background `#FCFCFC`, reusing `icon.png`.
 - **`robots.txt`** (`src/app/robots.txt/route.ts`, a hand-built route handler — **not** the `robots.ts` metadata file, which can't emit a `Content-Signal:` line) — allow-all plus an explicit `aiCrawlers` allow-list (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) welcoming answer engines by name; sets `host`, links `sitemap.xml`, and declares Content Signals (`Content-Signal: search=yes, ai-input=no, ai-train=no`) per [contentsignals.org](https://contentsignals.org).
@@ -102,7 +115,7 @@ Beyond search SEO, the site exposes machine-readable representations for autonom
 - Linter: **oxlint** (`oxlint.config.ts`, TS config) with the alpha `@shadcn/lint` JS plugin; all shadcn rules are at `warn` until findings are triaged. Formatter: **`bun fmt`** (`[fmt]` in `bunfig.toml`) with Tailwind class sorting (`cn`, `cva`, `tw`). Typecheck: `bun check` (Bun built-in). `bun lint` is not used — Bun 1.4.4 has no `bun lint`, so linting stays on oxlint.
 - `cn()` comes from the `cn` package, re-exported by `@/lib/utils`; there is no `clsx`/`tailwind-merge`.
 - **Cache Components** (`cacheComponents` + `partialPrefetching`, Rust React Compiler, `agentUpgrade: "security"` in `next.config.ts`): dynamic data must sit behind `"use cache"` or `<Suspense>`, and detail pages declare `generateStaticParams`. Flags render through `isProjectVisible`/`is*Visible` in `src/flags.ts`, which read Global Config via a cached (`cacheLife("minutes")`) helper — never call `flag()` while rendering (it reads headers). The `flag()` definitions only feed the Toolbar discovery route, so Toolbar overrides do not change rendered pages.
-- Flags read booleans via `@vercel/global-config` (the renamed Edge Config); keyboard shortcuts use `@tanstack/react-hotkeys` (alpha) in the logo only.
+- Flags read booleans via `@vercel/global-config` (the renamed Edge Config). `@tanstack/react-hotkeys` is still a dependency but nothing imports it.
 - Prose styling: shadcn Typeset lives in `src/app/typeset.css` (preset `typeset-portfolio`, values from `DESIGN.md`). It is imported but not yet applied to the MDX `Wrapper`.
 - React Compiler is enabled (`reactCompiler: true` in `next.config.ts`) — avoid manual `useMemo`/`useCallback`.
 - `better-all` is available for concurrent async with named keys, but chaining `this.$.foo` between named tasks currently breaks the type inference — extract downstream work outside the `all({})` block instead.
