@@ -1,33 +1,29 @@
 ---
-title: "How I work with coding agents"
+title: "Work with agent"
 headline: "Brainstorm first, specs that lock the approach, and checks that don't trust the agent"
 description: "How I work with coding agents on two projects, Encure with a team of three and the open-source Foldline. I brainstorm before any code, define the stack, the structure, the rules and the subagents myself, and check agent work with plain code."
 slug: "working-with-coding-agents"
 date: "Nov 2026"
 ---
 
-I use two projects as examples. [Encure](/project/encure) is a hospital asset management product that I lead. It's built by a team of three, me and two developers, with coding agents doing most of the typing. Its repository is private. [Foldline](/project/foldline) is a Windows notch that I built, and it is open source, so you can [read the agent setup yourself](https://github.com/hibatillah/foldline). The core of the workflow is the same in both. The approach is decided before an agent writes any code.
+I use two projects as examples. [Encure](/project/encure) is a hospital asset management product that I lead, built by me and two developers with coding agents doing most of the typing. Its repository is private. [Foldline](/project/foldline) is a Windows notch that I built, and it is open source, so you can [read the agent setup yourself](https://github.com/hibatillah/foldline). In both, the approach is decided before an agent writes any code.
 
 ## What I define first
 
-The agents do most of the typing. My own work is the architecture. I choose the stack and how its parts relate, and I decide how we integrate them. Then I structure the codebase and write the conventions and the rules. After that I create the subagents and provide the docs.
-
-On a project like Encure, I also list the tasks as specs, and the agents consume them to build the system. So a piece of work never comes from a single prompt or a chain of follow-up prompts. The agent works inside everything I defined before it starts.
+My own work is the architecture. I choose the stack and decide how its parts integrate. Then I structure the codebase and write the conventions, the rules, the subagents and the docs. On Encure I also list the tasks as specs. So a piece of work never comes from a single prompt or a chain of follow-up prompts.
 
 ## Brainstorm first
 
 I barely ask Claude to execute something right away. I always start with a brainstorm. At work, my PM explains the case, and then I brainstorm with Claude about what we can do. Sometimes I even skip the plan, because we both already understand what to do from the conversation.
 
-A new project starts the same way. I find something I need, or a problem that people around me have. Then I talk it through with Claude in a Claude Desktop project. We research it and validate the idea and the market. Then we talk about the system architecture and validate that too, until we reach a better option.
-
-After that I build a base for the project, which is usually my first commit. Then we implement some code. Once the codebase has conventions and patterns, I write the docs, the agent rules, and the subagents. They come after the patterns exist, not before. The `AGENTS.md` is one part of the setup, with the rules, subagents and docs as the others.
+A new project starts the same way. I talk the problem through with Claude in a Claude Desktop project, and we validate the idea, the market and the architecture. Then I build a base, which is usually my first commit. I write the docs, the rules and the subagents only after the codebase has its own patterns.
 
 ## A spec that locks the approach
 
 Every piece of work starts as a planning conversation with me. Two commands turn it into work:
 
-- `/add-issues` turns the conversation into a Linear spec. The spec holds the decisions, with the alternatives I rejected. It also has anchors in the existing code, the contracts between parts, an acceptance checklist, and which subagent owns each area.
-- `/run-issues` takes a spec and checks it against the current code. Then it plans the work and runs it with one subagent per area. It opens a pull request only when every acceptance line passes.
+- `/add-issues` turns the conversation into a Linear spec. It holds the decisions with the alternatives I rejected, anchors in the existing code, an acceptance checklist, and which subagent owns each area.
+- `/run-issues` checks a spec against the current code, then plans the work and runs it with one subagent per area. It opens a pull request only when every acceptance line passes.
 
 <GraphFlow title="PIPELINE">
 
@@ -35,47 +31,15 @@ conversation → /add-issues → **Linear spec** → /run-issues → plan review
 
 </GraphFlow>
 
-I review every pull request. I wrote nearly all of the specs, and the two other developers ran them. My estimate is that agents did about 90% of their work and the developers about 10%. I built the foundation of the codebase myself, roughly half by hand and half with agents.
+I wrote nearly all of the specs, and the two other developers ran them. My estimate is that agents did about 90% of their work. I built the foundation myself, roughly half by hand and half with agents. I review every pull request.
 
-This is part of a real `/run-issues` run on two issues. It plans the batches and the order of the subagents before it touches any code.
-
-<Terminal title="RUN-ISSUES">
-
-```
-Execution plan
-
-development
-  │
-  ▼
-┌ batch 1 — ISSUE-1 (1 plan) ──┐
-│ branch: feature/issue-1      │
-│ commit → PR → development    │
-└──────────────────────────────┘
-        ▼
-   ┌ batch 2 — ISSUE-2 (1 plan) ──────┐
-   │ branch: feature/issue-2          │
-   │ commit → PR → feature/issue-1    │
-   │ (batch 1)                        │
-   └──────────────────────────────────┘
-        ▼
-       done
-
-Subagents (dependency order):
-data → packages → backend
-→ dashboard → test
-```
-
-</Terminal>
-
-I translated the heading from Indonesian, replaced the issue IDs and branch names, and removed the issue title and a line about migrations. I also redrew the boxes narrower and wrapped one line to fit the page. By default, `/run-issues` chains every batch in one stack. In another run it found that two issues touched the same file, so it planned two independent stacks instead.
+Before it touches any code, `/run-issues` plans the batches and the order of the subagents. By default it chains every batch in one stack. In one run it found that two issues touched the same file, so it planned two independent stacks instead.
 
 ## Context the agents can find
 
-I use the Diátaxis convention for the docs. It splits them into explanation, reference, and how-to. Then I write agent rules to keep agents inside our conventions. I also write subagents for each area of the codebase, so an agent has enough context every time it works in one area.
+The docs follow the Diátaxis split into explanation, reference and how-to. The rules keep agents inside our conventions, and each area of the codebase has its own subagent with enough context. An `AGENTS.md` routes each agent to its area. A code index (CodeGraph) helps agents find similar code before they write new code.
 
-An `AGENTS.md` routes each agent to the context for its area. A code index (CodeGraph) helps agents find similar existing code before they write new code. I have iterated on all of this many times.
-
-Foldline shows the result in the open. Its `.claude/` folder holds 14 rules that load by the paths they cover, 7 subagents, 3 commands, and a set of skills. The `AGENTS.md` has a table that says which doc to read for which kind of work. Codex, Cursor and Antigravity have their own files, and each one points back to `.claude/`, so a rule is written once.
+Foldline shows this in the open. Its `.claude/` folder holds 14 rules that load by the paths they cover, 7 subagents, 3 commands and a set of skills. Codex, Cursor and Antigravity have their own files that point back to `.claude/`, so a rule is written once.
 
 <GraphTable title="FOLDLINE SUBAGENTS">
 
@@ -90,17 +54,15 @@ Foldline shows the result in the open. Its `.claude/` folder holds 14 rules that
 
 </GraphTable>
 
-The seventh agent is `add-content`, which I wrote for contributors. The rule in `AGENTS.md` is that a change under an area's paths must go to that area's subagent. The main session plans, orders the areas, runs commits and answers questions. A task across areas goes in a fixed order, from drawing to the host and pages, then settings, then the performance review, then the docs.
+The seventh agent is `add-content`, for contributors. A change under an area's paths must go to that area's subagent. The main session plans, orders the areas, runs commits and answers questions.
 
 ## Checks that do not trust the agent
 
-Claude Code hooks record what agents do, like which subagents ran, which Git operations they performed, and which Linear issues they touched. That record is replayed into Langfuse as a trace.
-
-A rule engine then scores each run PASS or FAIL against the repository's workflows. Two examples are verification before a commit, and a confirmation gate before implementation starts. The rule engine is plain code, not another model, so the same run always gets the same score. This part is Encure only.
+On Encure, Claude Code hooks record which subagents ran, which Git operations they performed, and which Linear issues they touched. That record is replayed into Langfuse as a trace. Then a rule engine scores each run PASS or FAIL, for example on verification before a commit. The rule engine is plain code, not another model, so the same run always gets the same score.
 
 <LayeredFigure name="agents" />
 
-Foldline's checks are plain code too. A change is done only when `cargo fmt --check`, `cargo clippy` with warnings denied, and `cargo test` pass. `scripts/perf.sh` measures idle CPU and memory against limits, and the rules say never to raise a limit. The `perf-auditor` reads the numbers but never runs the script, because the script moves the mouse. A contributor's pull request is checked with `scripts/check-content-paths.sh`, which lists any file outside their own content.
+Foldline's checks are plain code too. A change is done only when `cargo fmt --check`, `cargo clippy` with warnings denied, and `cargo test` pass. `scripts/perf.sh` measures idle CPU and memory against limits, and the rules say never to raise one.
 
 ## Reviewing a pull request
 
@@ -108,6 +70,6 @@ If a pull request is UI work, I check the UI first. If not, I depend on the test
 
 ## Where the projects stand
 
-On Encure, every pull request still goes through me. The product itself is paused. The core modules are built, the project is waiting for review from the hospital technician who requested it, and it has no paying clients yet.
+Encure is paused. The core modules are built, it is waiting for review from the hospital technician who requested it, and it has no paying clients yet.
 
-Foldline is open source under GPL-3.0-or-later, and version 0.6.0 was released on Nov 23, 2026. Its `AGENTS.md` says commits happen only when I ask, through `/group-commit`, and that every change goes through a branch and a pull request.
+Foldline is open source under GPL-3.0-or-later, and version 0.6.0 was released on Nov 23, 2026.

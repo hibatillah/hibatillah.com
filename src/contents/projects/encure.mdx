@@ -36,9 +36,7 @@ description: "A multi-tenant SaaS for hospitals to track medical equipment from 
 
 ## The problem
 
-Hospitals track their medical equipment in Excel. Nobody is alerted when an asset is due for maintenance or calibration. There is also no continuous record of an asset from procurement to disposal. Annual Ministry of Health (ASPAK) reporting and accreditation audits require that record.
-
-Two validation interviews in January 2026 confirmed Excel-based tracking, the annual reporting duty, and that photos of disposed assets must be kept for audit.
+Hospitals track their medical equipment in Excel. Nobody is alerted when an asset is due for maintenance or calibration, and there is no continuous record from procurement to disposal. Annual Ministry of Health (ASPAK) reporting and accreditation audits require that record. Two validation interviews in January 2026 confirmed the Excel tracking and the reporting duty. They also confirmed that photos of disposed assets must be kept for audit.
 
 <GraphFlow title="LIFECYCLE">
 
@@ -46,21 +44,15 @@ procurement → receive → borrow / transfer → maintenance → disposal
 
 </GraphFlow>
 
-Each asset needs one record that follows it through these steps, with a photo kept at disposal.
-
 ## How it started
 
-A friend asked me about his thesis idea. It was a hardware project from his lecturer, but neither of us knew hardware. So I suggested software instead, where I could help. Then I asked him about problems from his internship. He found that many hospitals lack item management, especially maintaining their items. He prepared the proposal, and I helped with the software. After he presented it, we talked about the evaluation, and I learned that managing assets is a big thing for hospitals.
-
-Then I interviewed him about how a hospital would behave and how much it needed. I also had him interview a source person with my own questions. The answers were good, so I did market research and prepared documents to check it was viable. I did that before telling my developer friends. Then I asked them to join, with all the data, so they would not start from zero. We started slowly. Then we all subscribed to paid AI plans and worked in a rush from August to October.
+A friend asked me about his thesis idea, a hardware project from his lecturer. Neither of us knew hardware, so I suggested software instead. Then I asked him about problems from his internship, and he found that many hospitals lack item management, especially maintenance. I interviewed him, and had him interview a source person with my own questions. The answers were good, so I did market research before telling my developer friends. They joined with all the data, so they did not start from zero. Then we all subscribed to paid AI plans and worked in a rush from August to October.
 
 ## What is built
 
-The core modules are built and working. They are procurement (order, receive), catalog and assets, borrowing, transfers, maintenance tickets, and disposal. There are also departments and locations, and multi-branch hospital groups with a headquarters view across branches.
+The core modules are built and working. They are procurement, catalog and assets, borrowing, transfers, maintenance tickets, and disposal. There are also departments, locations, and multi-branch hospital groups with a headquarters view. The ASPAK export is planned, and the AI chat is built but not working as expected yet.
 
 <LayeredFigure name="encure" />
-
-Two things are not done. The ASPAK export is planned, and the AI chat is built but not working as expected yet.
 
 <GraphTimeline title="TIMELINE">
 
@@ -72,7 +64,7 @@ Two things are not done. The ASPAK export is planned, and the AI chat is built b
 
 </GraphTimeline>
 
-This is the delivery count from the GitHub repository on Nov 14, 2026.
+This is the delivery count from the GitHub repository on Nov 14, 2026, without the 27 Dependabot pull requests.
 
 <GraphTable title="DELIVERY">
 
@@ -86,23 +78,7 @@ This is the delivery count from the GitHub repository on Nov 14, 2026.
 
 </GraphTable>
 
-I left out the 27 Dependabot pull requests. The first merged pull request was opened on Dec 13, 2025, and the last merged on Oct 28, 2026. The count includes pull requests between branches, like merges from `development` toward `master`, so it is larger than the number of features.
-
-The specs live as Linear issues. This is the issue count from Linear on Nov 27, 2026, without archived issues.
-
-<GraphTable title="ISSUES">
-
-| Count | What it measures                          |
-| ----- | ----------------------------------------- |
-| 230   | Issues in the workspace                   |
-| 187   | Of those, completed                       |
-| 33    | Of those, started                         |
-| 8     | Of those, not started                     |
-| 2     | Of those, canceled                        |
-| 141   | Issues created from Aug 22 to Oct 3, 2026 |
-| 133   | Of those, completed                       |
-
-</GraphTable>
+The count includes pull requests between branches, like merges toward `master`, so it is larger than the number of features. The specs live as Linear issues. On Nov 27, 2026, Linear had 230 issues without archived ones, and 187 of them were completed. 141 were created from Aug 22 to Oct 3, 2026, and 133 of those were completed.
 
 ## Decisions
 
@@ -112,43 +88,15 @@ Each hospital gets its own address, `{slug}.encure.id`. Branches sit under an or
 
 ### Audit-ready records
 
-This matches the audit requirement from the interviews. Each organization has a hash-chained audit ledger. The activity feed is written in the same transaction as the change it describes. There is also a monthly archive to cold storage.
+This matches the audit requirement from the interviews. Each organization has a hash-chained audit ledger. The activity feed is written in the same transaction as the change it describes, and there is a monthly archive to cold storage.
 
 ### One schema package as the source of truth
 
-The database models and validation live in one package. Both the API and the dashboard use it, so API calls are type-checked end to end.
-
-<GraphTree title="MONOREPO">
-
-- monorepo
-  - apps
-    - backend
-    - dashboard
-    - marketing
-  - packages
-    - schema
-    - db
-    - auth
-    - api
-    - storage
-    - email
-    - env
-    - impex
-    - lib
-    - logging
-    - ui
-  - docs
-  - scripts
-
-</GraphTree>
-
-The repository layout. The schema package holds the Drizzle models and the Zod validation that the API and the dashboard share.
-
-Prices are stored as integer milli-rupiah, to avoid floating-point errors in procurement and valuation.
+The Drizzle models and the Zod validation live in one package. Both the API and the dashboard use it, so API calls are type-checked end to end. Prices are stored as integer milli-rupiah, to avoid floating-point errors in procurement and valuation.
 
 ## Performance
 
-I ran k6 load tests on my local machine, against a single endpoint, `GET /assets?limit=20`, in September 2026. These are a local benchmark, not production numbers. The scripts have no think time, so each virtual user sends requests back to back. That is far heavier than the same number of real staff.
+I ran k6 load tests on my local machine against one endpoint, `GET /assets?limit=20`, in September 2026. These are local numbers, not production. The scripts have no think time, so each virtual user sends requests back to back.
 
 <GraphTable title="K6 LOCAL">
 
@@ -159,12 +107,8 @@ I ran k6 load tests on my local machine, against a single endpoint, `GET /assets
 
 </GraphTable>
 
-The load test ran 20 virtual users for 5 minutes (65,300 requests, about 218 requests per second). The spike test jumped from 5 to 300 users in 30 seconds (14,219 requests). Both had zero failed requests.
+The load test ran 20 virtual users for 5 minutes (65,300 requests). The spike test jumped from 5 to 300 users in 30 seconds (14,219 requests). Both had zero failed requests.
 
 ## How the team works
 
-I planned the product, designed the architecture, and built the foundation, about half by hand and half with coding agents. I wrote nearly all of the task specs and reviewed every pull request. Two developers executed the specs, and my estimate is that agents did about 90% of that work. The spec-and-checks workflow has its own write-up: [How I work with coding agents](/writing/working-with-coding-agents).
-
-## Stack
-
-Bun, Turborepo, Elysia (API), Next.js 16 (dashboard and marketing site), Drizzle ORM with PostgreSQL, Better Auth (organizations and branches), Cloudflare R2, PostHog, and Langfuse.
+I wrote nearly all of the task specs, and two developers executed them. My estimate is that agents did about 90% of that work. I reviewed every pull request. The workflow is in [Work with agent](/writing/working-with-coding-agents).

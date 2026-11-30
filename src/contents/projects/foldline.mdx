@@ -24,7 +24,7 @@ description: "A small notch for the top of the Windows screen, modeled on Apple'
 
 </Callout>
 
-Foldline is a small notch for the top of the Windows screen, modeled on Apple's Dynamic Island. It's written in Rust and drawn directly with Direct2D, with no UI framework and no web view. The settings window is a separate program, built with GPUI and gpui-kit. It was called Notch until version 0.6.0, the first release under the Foldline name. The site is [fold.hibatillah.com](https://fold.hibatillah.com), and the code is GPL-3.0-or-later.
+Foldline is a small notch for the top of the Windows screen, modeled on Apple's Dynamic Island. It's written in Rust and drawn directly with Direct2D, so there is no UI framework and no web view in its process. The settings window is a separate program built with GPUI and gpui-kit, so it costs nothing while it's closed. It was called Notch until version 0.6.0. The site is [fold.hibatillah.com](https://fold.hibatillah.com).
 
 ## Why I built it
 
@@ -32,9 +32,9 @@ Nusa is the popular notch for Windows. It included features I don't need, and it
 
 ## What it does
 
-The notch has ten pages, and each one is optional. They are media with synced lyrics, a file shelf, a calendar (from an iCal address), a focus timer, and a todo list. Then there are prayer times, weather, system stats, clipboard history, and device batteries. Media, shelf, calendar, timer and todo are on by default.
+The notch has ten optional pages. Media with synced lyrics, a file shelf, a calendar (from an iCal address), a focus timer and a todo list are on by default. Then there are prayer times, weather, system stats, clipboard history and device batteries.
 
-It also has eleven activities that show in the collapsed pill while something happens, like volume, battery, Bluetooth, microphone, camera, Caps Lock, and Windows notifications. There is no account, no analytics, and no paid tier.
+It also has eleven activities that show in the collapsed pill, like volume, battery, Bluetooth, Caps Lock and Windows notifications. There is no account, no analytics, and no paid tier.
 
 <LayeredFigure name="foldline" />
 
@@ -42,36 +42,13 @@ It also has eleven activities that show in the collapsed pill while something ha
 
 ### The layout is separate from the content
 
-The host owns the shape, the padding, and the header. A page draws only its content area. Each page or activity is one folder plus one line in a registry, so adding one needs no other code.
+The host owns the shape, the padding and the header. A page draws only its content area. So each page or activity is one folder plus one line in a registry, and adding one needs no other code.
 
-```
- +-----------------------------------------------+
- | 10 px padding                                 |
- | [==ooo]     18:41      [icons] [gear]         |
- | 10 px gap                                     |
- | +-------------------------------------------+ |
- | | THE PAGE: only this area is its own       | |
- | | width: set by the page                    | |
- | | height: 86 px                             | |
- | +-------------------------------------------+ |
- | 14 px padding                                 |
- +-----------------------------------------------+
- header 16 px: page dots, clock, status icons, gear
- pill width  = page width + 32 (16 + 16)
- pill height = 10 + 16 + 10 + 86 + 14 = 136
-```
-
-The open notch, with a page that has the default content height. Sizes are in device-independent pixels.
-
-This is also how you contribute. A script scaffolds the folders and the one-line registration. Another script lists any file a pull request changes outside the contributor's own files. The repo also has a guide and an `add-content` agent, so a contributor can describe a page and let an agent build it.
-
-### Direct2D, with the settings as a separate program
-
-I draw directly with Direct2D, so the notch has no UI framework in its process. The settings window is a separate program, so it costs nothing while it's closed.
+This is also how you contribute. A script scaffolds the folder and the registry line. Another script lists any file a pull request changes outside the contributor's own files.
 
 ### Behavior for every state
 
-Every state has defined behavior. The notch can be idle, hovered, open, or showing a notification banner. Over a maximized window, the default is lyrics only, and over a full-screen app, the notch is hidden. Both are separate saved choices. After the PC unlocks or resumes, the notch restores its position without stealing focus. This was the hardest part of the build.
+The notch can be idle, hovered, open, or showing a notification banner. Over a maximized window it shows lyrics only by default, and over a full-screen app it hides. Both are separate saved choices. After the PC unlocks or resumes, it restores its position without stealing focus. This was the hardest part of the build.
 
 <GraphFlow title="STATES">
 
@@ -79,37 +56,9 @@ idle → hover → open → notification banner
 
 </GraphFlow>
 
-## How I work with agents here
+## How I build it with agents
 
-I build Foldline with coding agents, and the setup is in the repo, so you can read how I work with them. The same approach is described in [How I work with coding agents](/writing/working-with-coding-agents), with Encure as the other example.
-
-An `AGENTS.md` at the root is the entry point. It lists the commands, the layout of the code, and a table that says which doc to read for which kind of work. Everything else lives in `.claude/`, and the other tools point back to it.
-
-<GraphTable title="AGENT SETUP">
-
-| Part                       | What it is                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `.claude/rules`            | 14 rules, loaded by the paths they cover, like `performance.md` and `module-layout.md`    |
-| `.claude/agents`           | 7 subagents, one for each area of the code, plus the `add-content` agent for contributors |
-| `.claude/commands`         | 3 commands: `/add-content`, `/group-commit` and `/release`                                |
-| `.agents/skills`           | 9 skills, like `rust-patterns`, `rust-testing` and `review-animations`                    |
-| Codex, Cursor, Antigravity | Their own agent and rule files, which point back to `.claude/`                            |
-
-</GraphTable>
-
-A change under an area's paths must go to that area's subagent, not be edited in the main session. The main session plans, orders the areas, runs commits, and answers questions. A task across areas goes in a fixed order. It starts with drawing, then the host and the pages, then the settings window, then a performance review, then the docs.
-
-<GraphFlow title="AREA ORDER">
-
-notch-render → notch-host + notch-pages → settings-gpui → perf-auditor → docs-writer
-
-</GraphFlow>
-
-The `perf-auditor` only reads. It reviews the idle budget after timers, drawing, threads or caching change, but it never runs the performance script, because that script moves the mouse. I run it myself.
-
-A change is done only when `cargo fmt --check`, `cargo clippy` with warnings denied, and `cargo test` all pass. A limit in the performance check is never raised, and a failure is a finding. Commits only happen when I ask, and only through `/group-commit`, which makes one commit per scope and never pushes. The agent files and the rules belong to the main session, and the `docs-writer` agent does not edit them.
-
-The docs follow the Diátaxis split into how-to, reference and explanation. Each one opens with a line that says when to read it and when to skip it. An agent can open only the one that matches the work.
+I build Foldline with coding agents, and the whole setup is in the repo. It has an `AGENTS.md`, 14 rules, 7 subagents, 3 commands and 9 skills. A change is done only when `cargo fmt --check`, `cargo clippy` with warnings denied, and `cargo test` all pass. The full workflow is in [Work with agent](/writing/working-with-coding-agents).
 
 ## Resource use
 
@@ -126,10 +75,8 @@ I measure with a script that opens and closes the notch many times and samples C
 
 </GraphSpec>
 
-CPU is counted in ticks of about 15.6 ms, so 0.078% over the 20 seconds is one tick. This is one run on one PC. On the same PC, the same build can pass and fail an idle check between runs. So one failed check does not show a stuck timer. The run did not measure music playback or live lyrics. The full numbers and how to repeat them are in the repo's [performance baseline](https://github.com/hibatillah/foldline/blob/master/docs/reference/performance-baseline.md).
-
-The settings window is a separate program. While it's open it uses about 44.6 MiB and 0.94% of one core, measured on Oct 31, 2026 on the same PC.
+This is one run on one PC, and the same build can pass and fail an idle check between runs. The run did not measure music playback or live lyrics. The full numbers are in the repo's [performance baseline](https://github.com/hibatillah/foldline/blob/master/docs/reference/performance-baseline.md). The settings window uses about 44.6 MiB and 0.94% of one core while it's open, measured on Oct 31, 2026 on the same PC.
 
 ## Status
 
-Foldline is open source under GPL-3.0-or-later, and the current version is 0.6.0. Releases are only on GitHub, and it is not on the Microsoft Store. The installer is not code-signed, so Windows shows a SmartScreen warning. I have only tested it on Windows 11. The installer version finds new notifications by watching Windows' notification database. Testers reported delays of up to a minute with it, and I have not reproduced that with test notifications.
+Foldline is open source under GPL-3.0-or-later, and the current version is 0.6.0. Releases are only on GitHub, not the Microsoft Store. The installer is not code-signed, so Windows shows a SmartScreen warning. I have only tested it on Windows 11. The installer version finds new notifications by watching Windows' notification database. Testers reported delays of up to a minute with it. I have not reproduced that with test notifications.
