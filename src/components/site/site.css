@@ -1,0 +1,372 @@
+/*
+ * Layout A2: fixed rail on the left, one rounded panel on the right.
+ * Desktop from 64rem (1024px). Below that the home page switches panes with a pill.
+ * Colors come from the tokens in globals.css (`--panel`, `--background`, `--card`, `--primary`).
+ */
+
+:root {
+	--a2-line: color-mix(in oklab, var(--foreground) 10%, transparent);
+	--a2-line-strong: color-mix(in oklab, var(--foreground) 25%, transparent);
+	--a2-dot: color-mix(in oklab, var(--foreground) 10%, transparent);
+	--print-paper: #fff;
+	--print-ink: #262626;
+	--print-cap: #8a8a8a;
+	--print-pic: #fafafa;
+	--print-shadow:
+		0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.1), 0 6px 16px -4px rgb(0 0 0 / 0.18),
+		0 18px 32px -12px rgb(0 0 0 / 0.14);
+	--fig-ink: oklch(0.205 0 0);
+}
+
+.dark {
+	--print-paper: oklch(0.38 0 0);
+	--print-ink: #f5f5f5;
+	--print-cap: oklch(0.8 0 0);
+	--print-pic: oklch(0.32 0 0);
+	--print-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 8px 20px -4px rgb(0 0 0 / 0.45);
+	--fig-ink: oklch(0.88 0 0);
+}
+
+/* ---------- shell ---------- */
+
+.a2-shell {
+	min-height: 100svh;
+}
+
+.a2-rail {
+	min-height: 100svh;
+	overflow-y: auto;
+	padding: 32px 24px 88px;
+}
+
+.a2-panel {
+	position: relative;
+	isolation: isolate;
+	background-color: var(--panel);
+}
+
+.a2-home {
+	height: 100svh;
+	overflow: hidden;
+	background-image: radial-gradient(var(--a2-dot) 1px, transparent 1px);
+	background-size: 18px 18px;
+}
+
+/* Phone: article pages sit on the plain background, there is no sidebar to contrast with. */
+.a2-detail {
+	min-height: 100svh;
+	background-color: var(--background);
+}
+
+@media (min-width: 64rem) {
+	/* The panel's right gap equals its top and bottom gap, so no scrollbar gutter on the page. */
+	html:has(.a2-shell) {
+		scrollbar-gutter: auto;
+	}
+
+	.a2-shell {
+		display: grid;
+		grid-template-columns: 27.5rem minmax(0, 1fr);
+		height: 100svh;
+		overflow: hidden;
+	}
+
+	/* The rail never scrolls. When it does not fit, content gets removed instead. */
+	.a2-rail {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		height: 100svh;
+		min-height: 0;
+		overflow: hidden;
+		padding: 32px 40px;
+	}
+
+	.a2-panel {
+		height: calc(100svh - 24px);
+		min-height: 0;
+		margin: 12px 12px 12px 0;
+		border: 1px solid var(--a2-line);
+		border-radius: 16px;
+		background-color: var(--panel);
+	}
+
+	.a2-detail {
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+}
+
+/* ---------- home: figure table ---------- */
+
+/* One design unit is a pixel of the 988 x 856 panel at 1440 x 880. Everything scales with it. */
+.a2-stage {
+	--u: min(100cqw / 988, 100cqh / 856);
+	position: absolute;
+	inset: 0;
+	container-type: size;
+}
+
+.a2-note {
+	display: none;
+}
+
+.a2-cue {
+	display: none;
+}
+
+.a2-print {
+	position: absolute;
+	left: calc(var(--mx) * 1%);
+	top: calc(var(--my) * 1%);
+	display: block;
+	width: 152px;
+	padding: 8px 8px 4px;
+	border-radius: 2px;
+	background: var(--print-paper);
+	color: var(--print-ink);
+	box-shadow: var(--print-shadow);
+	outline: none;
+	transform: rotate(calc(var(--mr) * 1deg));
+	transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.a2-print[data-lead] {
+	width: 200px;
+}
+
+.a2-print:hover,
+.a2-print[data-hl],
+.a2-print:focus-visible {
+	z-index: 10;
+	transform: rotate(calc(var(--mr) * 1deg)) scale(1.03);
+}
+
+.a2-print:focus-visible {
+	box-shadow:
+		var(--print-shadow),
+		0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.a2-pic {
+	aspect-ratio: 1;
+	overflow: hidden;
+	padding: 6px;
+	background: var(--print-pic);
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+.dark .a2-pic {
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.a2-caption {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 4px 8px;
+	font:
+		500 15px/1.1 var(--font-caveat),
+		cursive;
+}
+
+.a2-print[data-lead] .a2-caption {
+	font-size: 17px;
+}
+
+.a2-caption span {
+	color: var(--print-cap);
+	font:
+		400 12px/1 var(--font-geist-mono),
+		ui-monospace,
+		monospace;
+	text-transform: uppercase;
+}
+
+@media (min-width: 64rem) {
+	.a2-note {
+		position: absolute;
+		left: 7%;
+		top: 19%;
+		z-index: 2;
+		display: block;
+		margin: 0;
+		font:
+			500 calc(24 * var(--u)) / 1 var(--font-caveat),
+			cursive;
+		color: var(--muted-foreground);
+		pointer-events: none;
+		transform: rotate(-3deg);
+	}
+
+	.a2-note svg {
+		position: absolute;
+		top: 100%;
+		left: 45%;
+		width: calc(80 * var(--u));
+		height: calc(40 * var(--u));
+	}
+
+	.a2-cue {
+		position: absolute;
+		right: 0;
+		bottom: 16px;
+		left: 0;
+		display: block;
+		margin: 0;
+		text-align: center;
+		font-size: 13px;
+		color: var(--muted-foreground);
+		pointer-events: none;
+	}
+
+	.a2-print {
+		left: calc(var(--x) * 1%);
+		top: calc(var(--y) * 1%);
+		width: calc(240 * var(--u));
+		padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u));
+		transform: rotate(calc(var(--r) * 1deg));
+	}
+
+	.a2-print[data-lead] {
+		width: calc(320 * var(--u));
+	}
+
+	.a2-print:hover,
+	.a2-print[data-hl],
+	.a2-print:focus-visible {
+		transform: rotate(calc(var(--r) * 1deg)) scale(1.03);
+	}
+
+	.a2-pic {
+		padding: calc(6 * var(--u));
+	}
+
+	.a2-caption {
+		gap: calc(8 * var(--u));
+		padding: calc(6 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
+		font-size: calc(20 * var(--u));
+	}
+
+	.a2-print[data-lead] .a2-caption {
+		font-size: calc(24 * var(--u));
+	}
+
+	.a2-caption span {
+		font-size: calc(12 * var(--u));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.a2-print {
+		transition: none;
+	}
+}
+
+/* ---------- article pages ---------- */
+
+.a2-in {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 24px 24px 88px;
+}
+
+@media (min-width: 64rem) {
+	.a2-in {
+		padding: 64px 48px;
+	}
+}
+
+.a2-description {
+	font-size: 14px;
+	line-height: 1.625;
+	color: var(--foreground);
+}
+
+.a2-figbox {
+	--fig-bg: var(--card);
+	padding: 16px;
+	overflow: hidden;
+	border: 1px solid var(--a2-line);
+	border-radius: 14px;
+	background: var(--fig-bg);
+}
+
+.dark .a2-figbox {
+	--fig-bg: oklch(0.32 0 0);
+}
+
+.a2-pic {
+	--fig-bg: var(--print-pic);
+}
+
+.a2-nf {
+	justify-content: center;
+	align-items: center;
+	min-height: 70svh;
+	text-align: center;
+}
+
+@media (min-width: 64rem) {
+	.a2-nf {
+		min-height: 100%;
+	}
+}
+
+/* ---------- figures: tokens for the inline SVGs and the interactive figure ---------- */
+
+.fig {
+	--fig-soft: color-mix(in oklab, var(--primary) 18%, var(--fig-bg));
+	--lf-ink: var(--fig-ink);
+	--lf-surface: var(--fig-bg);
+	--lf-accent: var(--primary);
+	--lf-accent-soft: var(--fig-soft);
+}
+
+.dark .fig {
+	--fig-soft: color-mix(in oklab, var(--primary) 35%, var(--fig-bg));
+}
+
+.fig .layered-figure {
+	--lf-ink: var(--fig-ink);
+	--lf-surface: var(--fig-bg);
+	--lf-accent-soft: var(--fig-soft);
+}
+
+.a2-svg svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Onesia is drawn with its own palette. Dark values here sit above the box color instead of below it. */
+.fig .iso[data-theme][data-theme],
+.fig .layered-figure[data-mode="legend"] .iso[data-theme][data-theme] {
+	--anatomy-paper: var(--fig-bg);
+}
+
+.dark .fig .iso[data-theme][data-theme],
+.dark .fig .layered-figure[data-mode="legend"] .iso[data-theme][data-theme] {
+	--anatomy-face: oklch(0.4 0 0);
+	--anatomy-top: oklch(0.42 0 0);
+	--anatomy-shade-0: oklch(0.3 0 0);
+	--anatomy-shade-1: oklch(0.33 0 0);
+	--anatomy-shade-2: oklch(0.36 0 0);
+	--anatomy-shade-3: oklch(0.38 0 0);
+	--anatomy-lit-top: oklch(0.5 0 0);
+	--anatomy-lit-shade: oklch(0.44 0 0);
+	--anatomy-hi: oklch(0.9 0 0);
+	--anatomy-mid: oklch(0.7 0 0);
+	--anatomy-lo: oklch(0.55 0 0);
+	--anatomy-faint: oklch(0.45 0 0);
+	--anatomy-lit: #fff;
+	--anatomy-halo: oklch(0.22 0 0);
+	--anatomy-halo-opacity: 0.5;
+	--anatomy-dot: oklch(0.95 0 0);
+}

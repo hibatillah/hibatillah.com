@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { BreadcrumbJsonLd } from "@/components/json-ld"
+import { Detail } from "@/components/site/detail"
 import profile from "@/contents/profile.json"
 import { isProjectVisible } from "@/flags"
 import { getContentByCategory, getContentData } from "@/lib/contents"
@@ -57,9 +58,40 @@ export default async function Page({ params }: PageProps<"/project/[slug]">) {
 					{ name: data.title, path: `/project/${slug}` },
 				]}
 			/>
-			<h1 className="text-base font-medium">{data.title}</h1>
-			<p>{data.headline}</p>
-			<Content />
+			<Detail
+				slug={slug}
+				title={data.title}
+				subtitle={data.headline}
+				meta={[
+					{ label: data.roles.length > 1 ? "Roles" : "Role", value: data.roles.join(", ") },
+					{ label: "Period", value: data.period },
+					...(data.links?.length
+						? [
+								{
+									label: "Links",
+									value: (
+										<span className="flex flex-wrap gap-x-3">
+											{data.links.map((link) => (
+												<a
+													key={link.url}
+													href={link.url}
+													target="_blank"
+													rel="noreferrer"
+													className="underline decoration-foreground/30 underline-offset-4"
+												>
+													{link.label}
+												</a>
+											))}
+										</span>
+									),
+								},
+							]
+						: []),
+				]}
+				description={data.description}
+				stacks={data.stacks}
+				Content={Content}
+			/>
 		</>
 	)
 }

@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { BreadcrumbJsonLd } from "@/components/json-ld"
+import { Detail } from "@/components/site/detail"
 import profile from "@/contents/profile.json"
 import { getContentByCategory, getContentData } from "@/lib/contents"
 import { Education } from "@/lib/types"
@@ -49,9 +50,18 @@ export default async function Page({ params }: PageProps<"/edu/[slug]">) {
 					{ name: data.degree, path: `/edu/${slug}` },
 				]}
 			/>
-			<h1 className="text-base font-medium">{data.degree}</h1>
-			<p>{data.college}</p>
-			<Content />
+			<Detail
+				slug={slug}
+				title={data.degree}
+				subtitle={data.college}
+				meta={[
+					{ label: "Period", value: data.period },
+					{ label: "Score", value: data.score },
+					{ label: "Location", value: data.location },
+				]}
+				description={data.description}
+				Content={Content}
+			/>
 		</>
 	)
 }

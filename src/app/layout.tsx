@@ -35,6 +35,10 @@ const calloveya = localFont({
 	display: "swap",
 })
 
+/** react-grab runs in development, and in a production build only when NEXT_PUBLIC_REACT_GRAB is "true" (read at build time). */
+const loadReactGrab =
+	process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_REACT_GRAB === "true"
+
 export const metadata: Metadata = {
 	title: {
 		default: profile.name,
@@ -101,7 +105,7 @@ export default function RootLayout({
 							data-cf-beacon='{"token": "95733bfa7c5a497ab02dbf9fcf2b6327"}'
 							defer
 						/>
-						{process.env.NODE_ENV === "development" && (
+						{loadReactGrab && (
 							<Script
 								src="//unpkg.com/react-grab/dist/index.global.js"
 								crossOrigin="anonymous"

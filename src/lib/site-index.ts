@@ -11,8 +11,11 @@ import type { Education, Experience, Project, Writing } from "@/lib/types"
 
 export const SITE_ROLE = "AI Programmer at Onesia.id"
 
+export const SITE_BIO =
+	"Full-stack developer based in Indonesia. I build with TypeScript, mostly React, Next.js, Hono, and Elysia, and use Laravel and Python at work."
+
 /** Figure folder for each page that has one in `public/figures/`. */
-const FIGURES: Record<string, string> = {
+export const FIGURES: Record<string, string> = {
 	foldline: "foldline",
 	encure: "encure",
 	"audit-report-management-system": "audit",
@@ -119,4 +122,9 @@ export async function getSiteIndex(): Promise<SiteSection[]> {
 
 export function findEntry(sections: SiteSection[], slug: string) {
 	return sections.flatMap((section) => section.entries).find((entry) => entry.slug === slug)
+}
+
+/** The figure folder of a page, if it has one. */
+export function figureFor(slug: string) {
+	return FIGURES[slug]
 }
