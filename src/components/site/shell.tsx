@@ -10,15 +10,12 @@ import { cn } from "@/lib/utils"
 
 import "@/components/site/site.css"
 
-type Pane = "portfolio" | "figures"
+type Pane = "portfolio" | "stickers"
 
 type ShellState = {
 	/** Phone only: which pane the home page shows. */
 	pane: Pane
 	setPane: (pane: Pane) => void
-	/** Slug of the rail row or print under the pointer, so each side can light up its twin. */
-	highlighted: string | null
-	setHighlighted: (slug: string | null) => void
 }
 
 const ShellContext = createContext<ShellState | null>(null)
@@ -38,7 +35,6 @@ export function Shell({ rail, children }: { rail: React.ReactNode; children: Rea
 	const pathname = usePathname()
 	const isHome = pathname === "/"
 	const [pane, setPane] = useState<Pane>("portfolio")
-	const [highlighted, setHighlighted] = useState<string | null>(null)
 	const panelRef = useRef<HTMLElement>(null)
 
 	// The panel scrolls by itself, so Next's window scroll does not reset it.
@@ -47,7 +43,7 @@ export function Shell({ rail, children }: { rail: React.ReactNode; children: Rea
 	}, [pathname])
 
 	return (
-		<ShellContext value={{ pane, setPane, highlighted, setHighlighted }}>
+		<ShellContext value={{ pane, setPane }}>
 			<div className="a2-shell">
 				<aside className={cn("a2-rail", !(isHome && pane === "portfolio") && "max-lg:hidden")}>
 					{rail}
@@ -57,7 +53,7 @@ export function Shell({ rail, children }: { rail: React.ReactNode; children: Rea
 					className={cn(
 						"a2-panel",
 						isHome ? "a2-home" : "a2-detail",
-						isHome && pane !== "figures" && "max-lg:hidden",
+						isHome && pane !== "stickers" && "max-lg:hidden",
 					)}
 				>
 					{isHome ? null : <MobileBar />}
@@ -90,7 +86,7 @@ function MobileBar() {
 
 const PANES: { id: Pane; label: string }[] = [
 	{ id: "portfolio", label: "Portfolio" },
-	{ id: "figures", label: "Figures" },
+	{ id: "stickers", label: "Stickers" },
 ]
 
 /** Phone only: pill fixed at the bottom center. Buttons on the home page, links back to it elsewhere. */
@@ -123,7 +119,7 @@ function PanePill({ isHome }: { isHome: boolean }) {
 					<Link
 						key={id}
 						href="/"
-						className={itemClass(id === "figures")}
+						className={itemClass(id === "stickers")}
 						onClick={() => setPane(id)}
 					>
 						{label}

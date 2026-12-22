@@ -59,7 +59,6 @@ export function Rail({ sections }: { sections: SiteSection[] }) {
 							{group.entries.map((entry) => (
 								<li key={entry.slug}>
 									<RailRow
-										slug={entry.slug}
 										href={entryHref("", entry)}
 										{...railLabel(entry)}
 										year={railYear(entry)}

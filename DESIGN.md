@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Hibatillah
-description: "A neutral UI-component system with one deliberately scarce accent. Everything is gray on a near-white background except `primary`, a saturated blue reserved for primary actions, active states, and links. Geist carries all reading text, Geist Mono carries code, dates and micro-labels, and Caveat is the handwriting on the home prints."
+description: "A neutral UI-component system with one deliberately scarce accent. Everything is gray on a near-white background except `primary`, a saturated blue reserved for primary actions, active states, and links. Geist carries all reading text, Geist Mono carries code, dates and micro-labels."
 
 colors:
   background: "oklch(0.99 0 0)"
@@ -168,7 +168,6 @@ All neutrals have chroma 0.
 
 - **Geist** carries every heading (`h1`–`h6`) and all body text.
 - **Geist Mono** carries code, dates and uppercase micro-labels. Rail section labels and rail dates are `font-mono text-xs uppercase`.
-- **Caveat** is the handwriting on the home prints and the "my newest project" note. Nowhere else.
 - **Calloveya** (`display`) is reserved for a wordmark. It is unused right now. Never use it for body, UI, or component text.
 
 Rendered prose (MDX, markdown) uses shadcn Typeset: `src/app/typeset.css` plus the `typeset-portfolio` preset, which sets Geist for body and headings, Geist Mono for code, `1.75` leading and `1.25em` flow, and overrides `h1` to `1.5em`. The other heading sizes and weights in the table below are Typeset defaults.
@@ -249,9 +248,9 @@ Styles are in `src/components/site/site.css` (class prefix `a2-`). Desktop start
 - **Shell.** A two-column grid at `100svh`: the rail is `27.5rem`, the panel takes the rest. Nothing scrolls on the page itself.
 - **Rail.** `32px 40px` padding, no scroll. Profile, bio and the sections sit at the top, and the social links stick to the bottom. Row titles are regular weight, the role is `muted-foreground`, and the year is mono uppercase `text-xs`. Hover and active rows get `foreground` at 4%.
 - **Panel.** `--panel` background (`oklch(0.97 0 0)` light), 1px line at `foreground` 10%, `16px` radius, and `12px` margin on top, right and bottom, so the right gap matches the top and bottom. Detail pages scroll inside the panel with a thin scrollbar.
-- **Home.** A dotted board (1px dots every 18px) with five prints. One design unit `--u` is a pixel of the 988 x 856 panel at 1440 x 880, and every print size is a multiple of it. Prints are white paper with a soft shadow, tilted a few degrees, and scale to 1.03 on hover or when their rail row is hovered.
+- **Home.** A dotted board (1px dots every 18px) with five peelable stickers at regular sticker size, a cue line under them, then a "Music" row of record sleeves drawn with elements. The layout is designed in a 988px panel (1440 x 880) and a 390px phone, and scales with `--k`, clamped so stickers never get large. At rest one corner of each sticker stays lifted. The board scrolls with its content, dots included.
 - **Detail.** A `42rem` column with `64px 48px` padding. The figure sits in a `14px` box on `card` near the top, then the meta list, the description and the MDX body at 0.9375rem.
-- **Phone.** The home page shows either the rail or the figures, switched by a pill. Detail pages sit on `background` with a back bar.
+- **Phone.** The home page shows either the rail or the stickers, switched by a pill ("Portfolio" and "Stickers"). Detail pages sit on `background` with a back bar.
 
 ## Do's and Don'ts
 
@@ -266,7 +265,7 @@ Styles are in `src/components/site/site.css` (class prefix `a2-`). Desktop start
 ### Don't
 
 - Don't introduce a second saturated color for emphasis.
-- Don't use Calloveya (`display`) outside a wordmark, or Caveat outside the home prints.
+- Don't use Calloveya (`display`) outside a wordmark.
 - Don't give `Input` a filled `muted` background; inputs stay transparent.
 - Don't give `Card` the standard `border` color or a drop shadow.
 - Don't invent dark-mode values; take them from `.dark` in `globals.css`.

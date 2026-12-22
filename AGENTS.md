@@ -33,7 +33,7 @@ This is a solo repo — **never open pull requests**. Feature branches (e.g. `pr
 
 User-facing pages live under `src/app/(app)/`. Its layout renders `SiteFrame` (`src/components/site/site-frame.tsx`), which wraps every page in the shell:
 
-- `/` — Home: a table of five figure prints (`src/components/site/figure-table.tsx`) in the panel
+- `/` — Home: five peelable stickers and a Music row of record sleeves in the panel
 - `/work/[slug]` — Experience detail (MDX)
 - `/edu/[slug]` — Education detail (MDX)
 - `/project/[slug]` — Project detail (MDX)
@@ -45,9 +45,9 @@ Listing pages, `/explore` and the experimental `/layout/b` and `/layout/c` route
 
 Files are in `src/components/site/`, styles in `site.css` (class prefix `a2-`). Desktop starts at 64rem (`lg`).
 
-- `shell.tsx` (client) — fixed rail on the left, one rounded panel on the right (`a2-home` or `a2-detail`). On phones the home page switches between the rail and the figures with a pane pill, and detail pages get a back bar. It holds a React context with the phone pane and the `highlighted` slug, which links a rail row to its print.
+- `shell.tsx` (client) — fixed rail on the left, one rounded panel on the right (`a2-home` or `a2-detail`). On phones the home page switches between the rail and the stickers with a pane pill ("Portfolio" and "Stickers"), and detail pages get a back bar. It holds a React context with the phone pane.
 - `rail.tsx` — name, role, bio, then the sections Writing, Work, Projects, Education, with the social links stuck to the bottom. The rail never scrolls on desktop, so when it does not fit, drop content. Rows come from `getSiteIndex()` in `src/lib/site-index.ts`. Labels and years come from `railLabel` and `railYear` in `src/lib/site-types.ts`.
-- `figure-table.tsx` + `print.tsx` — the home prints. Positions are percentages of the panel (`PRINTS`), and sizes scale with `--u` on a `container-type: size` stage. Each print shows the page's figure inline via `figure.tsx` (a cached `readFile` of the SVG, so it is fine under Cache Components).
+- `sticker-board.tsx` + `record-row.tsx` — the home board. Stickers peel off with the pointer or keyboard and reset on reload. The engine is `src/lib/peel.ts` (plain TypeScript, owns the mutable state and hands React a new snapshot each frame), and outlines, images and both layouts are in `src/lib/stickers.ts`. Each layer is drawn in design pixels (988 desktop, 390 phone) and scaled with `--k` in `site.css`; CSS picks the layout, so the server render matches the client. The panel scrolls on desktop and the page scrolls on phones. The four albums in `record-row.tsx` are placeholders: never ship them. The home page shows no project figures; figures stay on detail pages.
 - `detail.tsx` — every detail page: title, subtitle, the interactive `LayeredFigure` at the top, a meta list, description, stack chips, then the MDX body with its own `<LayeredFigure>` suppressed.
 - `not-found.tsx` also renders inside `SiteFrame`.
 
@@ -83,10 +83,9 @@ Figures in MDX come from two sources:
 
 ### Fonts
 
-Four fonts are loaded in `src/app/layout.tsx`:
+Three fonts are loaded in `src/app/layout.tsx`:
 
 - `Geist` (sans) and `Geist_Mono` from `next/font/google`, exposing `--font-geist-sans` and `--font-geist-mono`.
-- `Caveat` from `next/font/google` (`--font-caveat`), the handwriting on the home prints and the note.
 - `Calloveya` (signature script) from `next/font/local` at `src/static/fonts/Calloveya.woff2`. The next/font CSS variable is `--font-calloveya-raw`; the Tailwind theme remaps it to `--font-calloveya` in `globals.css` (the rename avoids a self-referencing CSS variable). Use the `font-calloveya` Tailwind utility. No component uses it at the moment.
 
 ### SEO & metadata

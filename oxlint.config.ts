@@ -33,6 +33,14 @@ export default defineConfig({
 			},
 		},
 		{
+			// The peel engine writes styles every frame, and each sticker image is drawn twice inside clip paths
+			files: ["src/components/site/sticker-board.tsx"],
+			rules: {
+				"shadcn/no-inline-styles": "off",
+				"nextjs/no-img-element": "off",
+			},
+		},
+		{
 			// Frame transforms and Satori `tw` need arbitrary values
 			files: ["src/components/image-frame.tsx", "src/lib/og.tsx"],
 			rules: {

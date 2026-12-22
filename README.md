@@ -1,6 +1,6 @@
 ## Portfolio
 
-My portfolio site. A fixed rail on the left lists every page, with writing, work, projects and education. A rounded panel on the right shows the home page, a table of figure prints, or a detail page written in MDX. On phones, a pill switches between the list and the figures. It has dark mode.
+My portfolio site. A fixed rail on the left lists every page, with writing, work, projects and education. A rounded panel on the right shows the home page, a board of stickers you can peel off with a row of records, or a detail page written in MDX. On phones, a pill switches between the list and the stickers. It has dark mode.
 
 ### Stack
 
