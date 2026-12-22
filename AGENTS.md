@@ -11,6 +11,7 @@ bun dev          # Start development server
 bun run build    # Production build
 bun run start    # Serve the production build
 bun check        # Typecheck (Bun built-in, TS 7); never add a `tsc` script
+bun run typegen  # Generate Next route types (PageProps etc.); runs on install and before bun check in the hook
 bun lint         # oxlint (type-aware, @shadcn/lint plugin)
 bun lint:fix     # oxlint --fix
 bun fmt          # Bun built-in formatter (config in bunfig.toml)
@@ -19,7 +20,7 @@ bun fmt --check  # check formatting without writing
 
 react-grab loads in development, and in a production build only when `NEXT_PUBLIC_REACT_GRAB=true` is set at build time (`NEXT_PUBLIC_REACT_GRAB=true bun run build`, then `bun run start`).
 
-Pre-commit hook (husky) runs `lint-staged` (`oxlint --fix` + `bun fmt` on staged files), then `bun check` and `bun run build`.
+Pre-commit hook (husky) runs `lint-staged` (`oxlint --fix` + `bun fmt` on staged files), then `bun run typegen`, `bun check` and `bun run build`. Route types (`PageProps`, `LayoutProps`) come from `next typegen`, so `bun check` fails without them; `prepare` generates them on `bun install`.
 
 ### Git workflow
 

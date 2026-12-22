@@ -19,7 +19,8 @@
 		"format": "bun fmt --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
-		"prepare": "husky"
+		"typegen": "bun --bun next typegen",
+		"prepare": "husky && bun run typegen"
 	},
 	"dependencies": {
 		"@base-ui/react": "1.9.0",
