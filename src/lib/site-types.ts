@@ -16,8 +16,6 @@ export interface SiteEntry {
 	/** Period or date. */
 	meta: string
 	stacks?: string[]
-	/** Folder name under `public/figures/` when the page has a figure. */
-	figure?: string
 }
 
 export interface SiteSection {

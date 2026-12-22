@@ -73,7 +73,6 @@ export async function getSiteIndex(): Promise<SiteSection[]> {
 							title: item.title,
 							subtitle: item.company,
 							meta: item.period,
-							figure: FIGURES[item.slug],
 						}))
 				: [],
 		},
@@ -87,7 +86,6 @@ export async function getSiteIndex(): Promise<SiteSection[]> {
 				subtitle: item.headline,
 				meta: item.period,
 				stacks: item.stacks,
-				figure: FIGURES[item.slug],
 			})),
 		},
 		{
@@ -99,7 +97,6 @@ export async function getSiteIndex(): Promise<SiteSection[]> {
 				title: item.title,
 				subtitle: item.headline,
 				meta: item.date,
-				figure: FIGURES[item.slug],
 			})),
 		},
 		{

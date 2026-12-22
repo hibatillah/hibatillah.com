@@ -80,7 +80,7 @@ Figures in MDX come from two sources:
 
 - `src/components/ui/` — shadcn-style primitives (built on **Base UI** `@base-ui/react`, not Radix). Custom SVG icon components live under `src/components/ui/svgs/`.
 - `src/mdx-components.tsx` — MDX component map. The wrapper is `div.mdx-content` inside a borderless `GraphFrameProvider`. `ImageFrame`, `ImageFrameGrid` and `TextLink` are placeholder stand-ins until no page uses them. Headings render as plain tags (no self-anchors).
-- **Motion** (`motion/react`) drives the mdxcn figure animations, under a root `MotionConfig reducedMotion="user"`. `@/lib/animations` is currently unused.
+- **Motion** (`motion/react`) drives the mdxcn figure animations, under a root `MotionConfig reducedMotion="user"`. `@/lib/animations` is imported only by `ui/card.tsx`, which no page uses.
 - Theme switching via `@ecosy/next-themes` (a React 19-compatible fork).
 
 ### Fonts
@@ -116,7 +116,7 @@ Beyond search SEO, the site exposes machine-readable representations for autonom
 - Linter: **oxlint** (`oxlint.config.ts`, TS config) with the alpha `@shadcn/lint` JS plugin; all shadcn rules are at `warn` until findings are triaged. Formatter: **`bun fmt`** (`[fmt]` in `bunfig.toml`) with Tailwind class sorting (`cn`, `cva`, `tw`). Typecheck: `bun check` (Bun built-in). `bun lint` is not used — Bun 1.4.4 has no `bun lint`, so linting stays on oxlint.
 - `cn()` comes from the `cn` package, re-exported by `@/lib/utils`; there is no `clsx`/`tailwind-merge`.
 - **Cache Components** (`cacheComponents` + `partialPrefetching`, Rust React Compiler, `agentUpgrade: "security"` in `next.config.ts`): dynamic data must sit behind `"use cache"` or `<Suspense>`, and detail pages declare `generateStaticParams`. Flags render through `isProjectVisible`/`is*Visible` in `src/flags.ts`, which read Global Config via a cached (`cacheLife("minutes")`) helper — never call `flag()` while rendering (it reads headers). The `flag()` definitions only feed the Toolbar discovery route, so Toolbar overrides do not change rendered pages.
-- Flags read booleans via `@vercel/global-config` (the renamed Edge Config). `@tanstack/react-hotkeys` is still a dependency but nothing imports it.
+- Flags read booleans via `@vercel/global-config` (the renamed Edge Config).
 - Prose styling: shadcn Typeset lives in `src/app/typeset.css` (preset `typeset-portfolio`, values from `DESIGN.md`). It is imported but not yet applied to the MDX `Wrapper`.
 - React Compiler is enabled (`reactCompiler: true` in `next.config.ts`) — avoid manual `useMemo`/`useCallback`.
 - `better-all` is available for concurrent async with named keys, but chaining `this.$.foo` between named tasks currently breaks the type inference — extract downstream work outside the `all({})` block instead.
