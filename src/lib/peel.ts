@@ -622,6 +622,34 @@ export class PeelEngine {
 		return moving
 	}
 
+	/**
+	 * The worn corner's curl, shortened until its whole flap lies on paper the main fold has not
+	 * lifted. Paper already peeled away cannot also curl on the board, so as the main fold reaches
+	 * the worn corner, the corner flattens into it instead of drawing a second flap over the first.
+	 */
+	private wornCurlBeside(
+		sticker: Sticker,
+		primary: { normal: Point; offset: number } | undefined,
+		curl: number,
+	) {
+		if (!primary || curl <= 1) return curl
+		const inward = this.inward(sticker, sticker.restCorner)
+		const fits = (length: number) => {
+			const offset = dot(sticker.restCorner, inward) + length / 2
+			const lifted = cutPolygon(sticker.outline, inward, offset, -1)
+			return lifted.every((point) => dot(point, primary.normal) - primary.offset >= -0.5)
+		}
+		if (fits(curl)) return curl
+		let low = 0
+		let high = curl
+		for (let step = 0; step < 10; step++) {
+			const middle = (low + high) / 2
+			if (fits(middle)) low = middle
+			else high = middle
+		}
+		return low
+	}
+
 	private draw(sticker: Sticker): StickerFrame {
 		const held = sticker.mode === "held"
 		const raised = held || sticker.mode === "keyboard" || sticker.mode === "return"
@@ -675,7 +703,8 @@ export class PeelEngine {
 		// The worn corner stays curled while another side peels, while held, and while it settles.
 		const wornCornerIsPrimary = grabPoint === sticker.restCorner && foldLength > 1
 		if (!resting && !wornCornerIsPrimary) {
-			addFold(sticker.restCorner, multiply(this.inward(sticker, sticker.restCorner), sticker.curl))
+			const wornCurl = this.wornCurlBeside(sticker, folds[0], sticker.curl)
+			addFold(sticker.restCorner, multiply(this.inward(sticker, sticker.restCorner), wornCurl))
 		}
 
 		let kept = sticker.outline
@@ -712,6 +741,8 @@ export class PeelEngine {
 				},
 			}
 		})
+		// The main fold's flap is lifted highest, so it paints last, above the worn corner's curl.
+		flaps.reverse()
 		while (flaps.length < 2) flaps.push(hiddenFlap())
 
 		return {
