@@ -7,7 +7,7 @@ This file provides guidance to coding agents when working with code in this repo
 This project uses **Bun** as the package manager (required ≥1.4.4, Node ≥24.22.1).
 
 ```bash
-bun dev          # Start development server
+bun dev          # Start development server, with env from the `portfolio` 1Password Environment (op run)
 bun run build    # Production build
 bun run start    # Serve the production build
 bun check        # Typecheck (Bun built-in, TS 7); never add a `tsc` script
@@ -34,7 +34,7 @@ This is a solo repo — **never open pull requests**. Feature branches (e.g. `pr
 
 User-facing pages live under `src/app/(app)/`. Its layout renders `SiteFrame` (`src/components/site/site-frame.tsx`), which wraps every page in the shell:
 
-- `/` — Home: five peelable stickers and a Music row of record sleeves in the panel
+- `/` — Home: five peelable stickers and one record sleeve showing what is playing on Spotify in the panel
 - `/work/[slug]` — Experience detail (MDX)
 - `/edu/[slug]` — Education detail (MDX)
 - `/project/[slug]` — Project detail (MDX)
@@ -48,7 +48,8 @@ Files are in `src/components/site/`, styles in `site.css` (class prefix `a2-`). 
 
 - `shell.tsx` (client) — fixed rail on the left, one rounded panel on the right (`a2-home` or `a2-detail`). On phones the home page switches between the rail and the stickers with a pane pill ("Portfolio" and "Stickers"), and detail pages get a back bar. It holds a React context with the phone pane.
 - `rail.tsx` — name, role, bio, then the sections Writing, Work, Projects, Education, with the social links stuck to the bottom. The rail never scrolls on desktop, so when it does not fit, drop content. Rows come from `getSiteIndex()` in `src/lib/site-index.ts`. Labels and years come from `railLabel` and `railYear` in `src/lib/site-types.ts`.
-- `sticker-board.tsx` + `record-row.tsx` — the home board. Stickers peel off with the pointer or keyboard and reset on reload. The engine is `src/lib/peel.ts` (plain TypeScript, owns the mutable state and hands React a new snapshot each frame), and outlines, images and both layouts are in `src/lib/stickers.ts`. Each layer is drawn in design pixels (988 desktop, 390 phone) and scaled with `--k` in `site.css`; CSS picks the layout, so the server render matches the client. The panel scrolls on desktop and the page scrolls on phones. The four albums in `record-row.tsx` are placeholders: never ship them. The home page shows no project figures; figures stay on detail pages.
+- `sticker-board.tsx` + `record-row.tsx` — the home board. Stickers peel off with the pointer or keyboard and reset on reload. The engine is `src/lib/peel.ts` (plain TypeScript, owns the mutable state and hands React a new snapshot each frame), and outlines, images and both layouts are in `src/lib/stickers.ts`. Each layer is drawn in design pixels (988 desktop, 390 phone) and scaled with `--k` in `site.css`; CSS picks the layout, so the server render matches the client. The panel scrolls on desktop and the page scrolls on phones. The home page shows no project figures; figures stay on detail pages.
+- `now-playing.tsx` + `now-playing-record.tsx` — the music section. `getListening()` in `src/lib/spotify.ts` returns now playing, else the last played track, cached with `cacheLife({ stale: 30, revalidate: 30, expire: 60 })`, so it is a dynamic hole inside `<Suspense>`. Every track that loads is saved to the private Blob store `portfolio-spotify` (`spotify/last-track.json`, written only when the track changes), and when Spotify fails, an expired token included, the section shows that saved track as "Last played". It returns `null` (section hidden) only when nothing was ever saved. The store is connected to `portfolio-v3`, which sets `BLOB_READ_WRITE_TOKEN` on Vercel. Env: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`. All three live in the `portfolio` 1Password Environment (`raijs6a3wrcxpajxfxbw3kok6u`); `dev`, `start` and `spotify:auth` wrap themselves in `op run --environment`, and nothing reads a `.env` file. `build`, `lint`, `check` and the hooks stay unwrapped: Vercel has no `op`, and the build never calls Spotify. In Vercel the three are set as project env vars. Get the refresh token with `bun run spotify:auth` in your own terminal (redirect URI `http://127.0.0.1:8888/callback`, scopes `user-read-currently-playing` and `user-read-recently-played`). The token lasts 180 days from authorization and use does not extend it, so run the script again before then. Spotify's rules apply: the cover unaltered (no crop, overlay, blur or animation, 4px radius, 8px on desktop), the full Spotify logo at 70px or more (`public/brand/`), and a link to the track.
 - `detail.tsx` — every detail page: title, subtitle, the interactive `LayeredFigure` at the top, a meta list, description, stack chips, then the MDX body with its own `<LayeredFigure>` suppressed.
 - `not-found.tsx` also renders inside `SiteFrame`.
 

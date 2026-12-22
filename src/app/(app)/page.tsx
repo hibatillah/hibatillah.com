@@ -1,16 +1,15 @@
-import { RecordRow } from "@/components/site/record-row"
+import { Suspense } from "react"
+
+import { NowPlaying, NowPlayingFallback } from "@/components/site/now-playing"
 import { StickerBoard } from "@/components/site/sticker-board"
 
 export default function Page() {
 	return (
 		<div className="a2-board">
 			<div className="a2-board-content">
-				<section aria-labelledby="music-heading">
-					<h2 id="music-heading" className="mb-4 text-xl/7 font-semibold tracking-tight">
-						Music
-					</h2>
-					<RecordRow />
-				</section>
+				<Suspense fallback={<NowPlayingFallback />}>
+					<NowPlaying />
+				</Suspense>
 			</div>
 			<StickerBoard layout="desktop" />
 			<StickerBoard layout="phone" />

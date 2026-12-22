@@ -13,13 +13,14 @@
 	},
 	"type": "module",
 	"scripts": {
-		"dev": "bun --bun next dev",
+		"dev": "op run --environment raijs6a3wrcxpajxfxbw3kok6u -- bun --bun next dev",
 		"build": "bun --bun next build",
-		"start": "bun --bun next start",
+		"start": "op run --environment raijs6a3wrcxpajxfxbw3kok6u -- bun --bun next start",
 		"format": "bun fmt --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
 		"typegen": "bun --bun next typegen",
+		"spotify:auth": "op run --environment raijs6a3wrcxpajxfxbw3kok6u -- bun run scripts/spotify-auth.ts",
 		"prepare": "husky && bun run typegen"
 	},
 	"dependencies": {
@@ -32,6 +33,7 @@
 		"@tanstack/react-query": "^5.105.0",
 		"@types/mdx": "^2.0.14",
 		"@vercel/analytics": "^2.0.1",
+		"@vercel/blob": "^3.0.1",
 		"@vercel/global-config": "^1.5.1",
 		"@vercel/speed-insights": "^2.0.0",
 		"better-all": "^0.0.9",

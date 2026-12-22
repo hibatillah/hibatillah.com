@@ -41,6 +41,13 @@ export default defineConfig({
 			},
 		},
 		{
+			// Spotify's cover and logo are shown exactly as delivered; next/image would re-encode them
+			files: ["src/components/site/now-playing.tsx", "src/components/site/now-playing-record.tsx"],
+			rules: {
+				"nextjs/no-img-element": "off",
+			},
+		},
+		{
 			// Frame transforms and Satori `tw` need arbitrary values
 			files: ["src/components/image-frame.tsx", "src/lib/og.tsx"],
 			rules: {
