@@ -3,24 +3,23 @@
 import Link from "next/link"
 
 import { useShell } from "@/components/site/shell"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 export type PrintPlace = {
-	/** Desktop position (percent of the panel) and tilt (degrees). */
+	/** Desktop position, percent of the panel. */
 	x: number
 	y: number
-	r: number
-	/** Phone position and tilt. Looser than desktop on purpose. */
+	/** Phone position. Looser than desktop on purpose. */
 	mx: number
 	my: number
-	mr: number
 }
 
-/** A figure on white paper with a handwritten caption. Static: it only lifts on hover. */
+/** A bare figure on the board. Hover shows a tooltip with the name and year, and the figure grows a little. */
 export function Print({
 	slug,
 	href,
 	caption,
-	date,
+	year,
 	lead,
 	place,
 	children,
@@ -28,7 +27,7 @@ export function Print({
 	slug: string
 	href: string
 	caption: string
-	date: string
+	year: string
 	lead?: boolean
 	place: PrintPlace
 	children: React.ReactNode
@@ -36,31 +35,31 @@ export function Print({
 	const { highlighted, setHighlighted } = useShell()
 
 	return (
-		<Link
-			href={href}
-			data-lead={lead ? "" : undefined}
-			data-hl={highlighted === slug ? "" : undefined}
-			onPointerEnter={() => setHighlighted(slug)}
-			onPointerLeave={() => setHighlighted(null)}
-			onFocus={() => setHighlighted(slug)}
-			onBlur={() => setHighlighted(null)}
-			className="a2-print"
-			style={
-				{
-					"--x": place.x,
-					"--y": place.y,
-					"--r": place.r,
-					"--mx": place.mx,
-					"--my": place.my,
-					"--mr": place.mr,
-				} as React.CSSProperties
-			}
-		>
-			<div className="a2-pic fig">{children}</div>
-			<div className="a2-caption">
-				{caption}
-				<span>{date}</span>
-			</div>
-		</Link>
+		<Tooltip>
+			<TooltipTrigger
+				render={<Link href={href} />}
+				aria-label={`${caption}, ${year}`}
+				data-lead={lead ? "" : undefined}
+				data-hl={highlighted === slug ? "" : undefined}
+				onPointerEnter={() => setHighlighted(slug)}
+				onPointerLeave={() => setHighlighted(null)}
+				onFocus={() => setHighlighted(slug)}
+				onBlur={() => setHighlighted(null)}
+				className="a2-print"
+				style={
+					{
+						"--x": place.x,
+						"--y": place.y,
+						"--mx": place.mx,
+						"--my": place.my,
+					} as React.CSSProperties
+				}
+			>
+				<div className="a2-pic fig">{children}</div>
+			</TooltipTrigger>
+			<TooltipContent side="top" sideOffset={8}>
+				{caption} · {year}
+			</TooltipContent>
+		</Tooltip>
 	)
 }

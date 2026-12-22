@@ -1,36 +1,36 @@
 import { FigureSvg } from "@/components/site/figure"
 import { Print, type PrintPlace } from "@/components/site/print"
-import { entryHref, printDate, type SiteSection } from "@/lib/site-types"
+import { entryHref, type SiteSection } from "@/lib/site-types"
 
 type PrintSpec = { slug: string; caption: string; lead?: boolean; place: PrintPlace }
 
-/** Foldline leads. Positions are percent of the panel, tilts in degrees (desktop, then phone). */
+/** Foldline leads. Positions are percent of the panel (desktop, then phone). */
 const PRINTS: PrintSpec[] = [
 	{
 		slug: "foldline",
 		caption: "Foldline",
 		lead: true,
-		place: { x: 6, y: 29, r: -2, mx: 18, my: 3.6, mr: -5 },
+		place: { x: 3, y: 30, mx: 18, my: 3.6 },
 	},
 	{
 		slug: "encure",
 		caption: "Encure",
-		place: { x: 42, y: 15, r: 2, mx: 3, my: 38.5, mr: 6 },
+		place: { x: 40, y: 7, mx: 3, my: 38.5 },
 	},
 	{
 		slug: "audit-report-management-system",
 		caption: "Audit Report System",
-		place: { x: 71, y: 15, r: -1.5, mx: 50, my: 31.4, mr: -4 },
+		place: { x: 68, y: 21, mx: 50, my: 31.4 },
 	},
 	{
 		slug: "ai-programmer-onesia",
 		caption: "Onesia",
-		place: { x: 42, y: 52, r: -2, mx: 7.7, my: 64.7, mr: -7 },
+		place: { x: 35, y: 54, mx: 7.7, my: 64.7 },
 	},
 	{
 		slug: "working-with-coding-agents",
 		caption: "Work with agent",
-		place: { x: 71, y: 52, r: 1.5, mx: 51, my: 60, mr: 5 },
+		place: { x: 67, y: 59, mx: 51, my: 60 },
 	},
 ]
 
@@ -64,7 +64,7 @@ export function FigureTable({ sections }: { sections: SiteSection[] }) {
 						slug={slug}
 						href={entryHref("", entry)}
 						caption={caption}
-						date={printDate(entry.meta)}
+						year={entry.meta.match(/\d{4}/g)?.at(-1) ?? entry.meta}
 						lead={lead}
 						place={place}
 					>

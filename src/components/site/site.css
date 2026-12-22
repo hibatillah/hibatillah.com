@@ -8,22 +8,10 @@
 	--a2-line: color-mix(in oklab, var(--foreground) 10%, transparent);
 	--a2-line-strong: color-mix(in oklab, var(--foreground) 25%, transparent);
 	--a2-dot: color-mix(in oklab, var(--foreground) 10%, transparent);
-	--print-paper: #fff;
-	--print-ink: #262626;
-	--print-cap: #8a8a8a;
-	--print-pic: #fafafa;
-	--print-shadow:
-		0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.1), 0 6px 16px -4px rgb(0 0 0 / 0.18),
-		0 18px 32px -12px rgb(0 0 0 / 0.14);
 	--fig-ink: oklch(0.205 0 0);
 }
 
 .dark {
-	--print-paper: oklch(0.38 0 0);
-	--print-ink: #f5f5f5;
-	--print-cap: oklch(0.8 0 0);
-	--print-pic: oklch(0.32 0 0);
-	--print-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 8px 20px -4px rgb(0 0 0 / 0.45);
 	--fig-ink: oklch(0.88 0 0);
 }
 
@@ -122,68 +110,32 @@
 	left: calc(var(--mx) * 1%);
 	top: calc(var(--my) * 1%);
 	display: block;
-	width: 152px;
-	padding: 8px 8px 4px;
-	border-radius: 2px;
-	background: var(--print-paper);
-	color: var(--print-ink);
-	box-shadow: var(--print-shadow);
+	width: 160px;
+	border-radius: 6px;
+	color: var(--foreground);
 	outline: none;
-	transform: rotate(calc(var(--mr) * 1deg));
 	transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .a2-print[data-lead] {
-	width: 200px;
+	width: 210px;
 }
 
 .a2-print:hover,
 .a2-print[data-hl],
 .a2-print:focus-visible {
 	z-index: 10;
-	transform: rotate(calc(var(--mr) * 1deg)) scale(1.03);
+	transform: scale(1.04);
 }
 
 .a2-print:focus-visible {
-	box-shadow:
-		var(--print-shadow),
-		0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
 
+/* The figure sits straight on the board, never clipped. Its shapes are filled with the panel color. */
 .a2-pic {
+	--fig-bg: var(--panel);
 	aspect-ratio: 1;
-	overflow: hidden;
-	padding: 6px;
-	background: var(--print-pic);
-	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
-}
-
-.dark .a2-pic {
-	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-}
-
-.a2-caption {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 6px 4px 8px;
-	font:
-		500 15px/1.1 var(--font-caveat),
-		cursive;
-}
-
-.a2-print[data-lead] .a2-caption {
-	font-size: 17px;
-}
-
-.a2-caption span {
-	color: var(--print-cap);
-	font:
-		400 12px/1 var(--font-geist-mono),
-		ui-monospace,
-		monospace;
-	text-transform: uppercase;
 }
 
 @media (min-width: 64rem) {
@@ -226,37 +178,11 @@
 	.a2-print {
 		left: calc(var(--x) * 1%);
 		top: calc(var(--y) * 1%);
-		width: calc(240 * var(--u));
-		padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(4 * var(--u));
-		transform: rotate(calc(var(--r) * 1deg));
+		width: calc(260 * var(--u));
 	}
 
 	.a2-print[data-lead] {
-		width: calc(320 * var(--u));
-	}
-
-	.a2-print:hover,
-	.a2-print[data-hl],
-	.a2-print:focus-visible {
-		transform: rotate(calc(var(--r) * 1deg)) scale(1.03);
-	}
-
-	.a2-pic {
-		padding: calc(6 * var(--u));
-	}
-
-	.a2-caption {
-		gap: calc(8 * var(--u));
-		padding: calc(6 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
-		font-size: calc(20 * var(--u));
-	}
-
-	.a2-print[data-lead] .a2-caption {
-		font-size: calc(24 * var(--u));
-	}
-
-	.a2-caption span {
-		font-size: calc(12 * var(--u));
+		width: calc(340 * var(--u));
 	}
 }
 
@@ -302,10 +228,6 @@
 	--fig-bg: oklch(0.32 0 0);
 }
 
-.a2-pic {
-	--fig-bg: var(--print-pic);
-}
-
 .a2-nf {
 	justify-content: center;
 	align-items: center;
@@ -340,6 +262,7 @@
 }
 
 .a2-svg svg {
+	overflow: visible;
 	display: block;
 	width: 100%;
 	height: 100%;

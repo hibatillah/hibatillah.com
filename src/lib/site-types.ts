@@ -58,10 +58,3 @@ export function railYear(entry: SiteEntry) {
 	if (/\bnow\b/i.test(entry.meta)) return entry.routeType === "work" ? "current" : years[0]
 	return years.length > 1 ? `${years[0]} – ${years[years.length - 1]}` : (years[0] ?? entry.meta)
 }
-
-/** Date written on a print: the last "Mon YYYY" in the period as "Mon YY", else the bare year. */
-export function printDate(meta: string) {
-	const dates = [...meta.matchAll(/([A-Z][a-z]{2}) (\d{4})/g)]
-	const last = dates[dates.length - 1]
-	return last ? `${last[1]} ${last[2].slice(2)}` : (meta.match(/\d{4}/)?.[0] ?? meta)
-}
