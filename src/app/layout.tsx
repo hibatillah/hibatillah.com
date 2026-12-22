@@ -34,6 +34,9 @@ const calloveya = localFont({
 const loadReactGrab =
 	process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_REACT_GRAB === "true"
 
+// Live site only: in dev the beacon fails CORS on every page, and preview visits would skew the analytics.
+const loadCloudflareBeacon = process.env.VERCEL_ENV === "production"
+
 export const metadata: Metadata = {
 	title: {
 		default: profile.name,
@@ -94,11 +97,13 @@ export default function RootLayout({
 						<Toaster />
 						<Analytics />
 						<SpeedInsights />
-						<Script
-							src="https://static.cloudflareinsights.com/beacon.min.js"
-							data-cf-beacon='{"token": "95733bfa7c5a497ab02dbf9fcf2b6327"}'
-							defer
-						/>
+						{loadCloudflareBeacon && (
+							<Script
+								src="https://static.cloudflareinsights.com/beacon.min.js"
+								data-cf-beacon='{"token": "95733bfa7c5a497ab02dbf9fcf2b6327"}'
+								defer
+							/>
+						)}
 						{loadReactGrab && (
 							<Script
 								src="//unpkg.com/react-grab/dist/index.global.js"
