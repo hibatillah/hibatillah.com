@@ -40,6 +40,11 @@
 	container-type: inline-size;
 }
 
+/* A sideways drag that misses a sticker must not swipe back to the previous page. */
+html:has(.a2-home) {
+	overscroll-behavior-x: none;
+}
+
 /* Phone: article pages sit on the plain background, there is no sidebar to contrast with. */
 .a2-detail {
 	min-height: 100svh;
@@ -109,11 +114,17 @@
 	min-height: 100svh;
 	background-image: radial-gradient(var(--a2-dot) 1px, transparent 1px);
 	background-size: 18px 18px;
+	/* A drag that misses a sticker must not select the text below. */
+	user-select: none;
 }
 
 .a2-board-content {
 	position: relative;
 	padding: calc(var(--content-top) * var(--k)) 20px 88px;
+}
+
+.a2-board-content > * {
+	user-select: text;
 }
 
 /* Only one layer of stickers shows: the phone one below 64rem, the desktop one above. */

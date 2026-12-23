@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon } from "lucide-react"
-import Link from "next/link"
 
 import { RailRow } from "@/components/site/rail-row"
+import { RailTitle } from "@/components/site/rail-title"
 import { ThemeSwitcher } from "@/components/site/theme-switcher"
 import profile from "@/contents/profile.json"
 import { SITE_BIO, SITE_ROLE } from "@/lib/site-index"
@@ -35,14 +35,7 @@ export function Rail({ sections }: { sections: SiteSection[] }) {
 			<div className="flex flex-col gap-6">
 				<header>
 					<div className="flex items-center justify-between gap-2">
-						<h1 className="text-2xl/8 font-semibold tracking-tight">
-							<Link
-								href="/"
-								className="outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-							>
-								{profile.title}
-							</Link>
-						</h1>
+						<RailTitle />
 						<ThemeSwitcher className="-mr-2" />
 					</div>
 					<p className="text-base/6">{SITE_ROLE}</p>

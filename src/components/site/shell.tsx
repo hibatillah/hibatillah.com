@@ -89,7 +89,7 @@ const PANES: { id: Pane; label: string }[] = [
 	{ id: "stickers", label: "Stickers" },
 ]
 
-/** Phone only: pill fixed at the bottom center. Buttons on the home page, links back to it elsewhere. */
+/** Phone only: pill fixed at the bottom center. Buttons on the home page, links back to it elsewhere, where neither is current. */
 function PanePill({ isHome }: { isHome: boolean }) {
 	const { pane, setPane } = useShell()
 	const itemClass = (active: boolean) =>
@@ -116,12 +116,7 @@ function PanePill({ isHome }: { isHome: boolean }) {
 						{label}
 					</button>
 				) : (
-					<Link
-						key={id}
-						href="/"
-						className={itemClass(id === "stickers")}
-						onClick={() => setPane(id)}
-					>
+					<Link key={id} href="/" className={itemClass(false)} onClick={() => setPane(id)}>
 						{label}
 					</Link>
 				),

@@ -26,7 +26,7 @@ type LayeredFigureViewProps = LayeredFigureData & {
 
 /**
  * Exploded drawing with highlightable layers. Desktop pointers get the inline SVG,
- * other devices get the annotated image. Visuals are driven by `data-active` on the
+ * other devices get the annotated image with the layers as text below. Visuals are driven by `data-active` on the
  * root and `data-on` on the active layer's groups (see layered-figure.css).
  */
 export function LayeredFigureView({
@@ -168,6 +168,16 @@ export function LayeredFigureView({
 					</figcaption>
 				)}
 			</div>
+			{!isLegendMode && (
+				<ul className="layered-figure-layers" aria-label={`${title} layers`}>
+					{layers.map((layer) => (
+						<li key={layer.id}>
+							<strong>{layer.title}</strong>
+							<span>{layer.description}</span>
+						</li>
+					))}
+				</ul>
+			)}
 			{showLegend && (
 				<ul className="layered-figure-legend" aria-label={`${title} layers`}>
 					{layers.map((layer) => (

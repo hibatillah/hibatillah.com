@@ -18,7 +18,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.layered-figure[data-ready] .layered-figure-fallback {
+	.layered-figure[data-ready] .layered-figure-fallback,
+	.layered-figure[data-ready] .layered-figure-layers {
 		display: none;
 	}
 	.layered-figure[data-ready] .layered-figure-interactive {
@@ -98,6 +99,32 @@
 	margin: 0.5rem 0 0;
 	padding: 0;
 	list-style: none;
+}
+
+/* The labels inside the annotated image are too small to read on a phone, so the layers repeat as text. */
+.layered-figure-layers {
+	display: grid;
+	gap: 0.75rem;
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--muted-foreground);
+}
+
+.layered-figure-layers li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.layered-figure-layers strong {
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.layered-figure-layers span {
+	font-size: 0.75rem;
+	line-height: 1.45;
 }
 
 .layered-figure-legend button strong {
