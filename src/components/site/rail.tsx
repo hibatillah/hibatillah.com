@@ -77,6 +77,7 @@ export function Rail({ sections }: { sections: SiteSection[] }) {
 							href={href}
 							target={href.startsWith("mailto:") ? undefined : "_blank"}
 							rel="noreferrer"
+							data-ph-capture-attribute-social={label}
 							className="inline-flex items-center gap-0.5 text-sm/5 underline decoration-foreground/30 underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 						>
 							{label}

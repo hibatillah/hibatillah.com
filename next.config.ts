@@ -2,6 +2,7 @@ import createMDX from "@next/mdx"
 import type { NextConfig } from "next"
 
 import profile from "./src/contents/profile.json"
+import { assetsHost, ingestHost } from "./src/lib/posthog-hosts"
 
 const nextConfig: NextConfig = {
 	pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
@@ -31,7 +32,13 @@ const nextConfig: NextConfig = {
 		{ source: "/work/:slug.md", destination: "/raw/work/:slug" },
 		{ source: "/edu/:slug.md", destination: "/raw/edu/:slug" },
 		{ source: "/writing/:slug.md", destination: "/raw/writing/:slug" },
+		// PostHog goes through this site so blockers that match posthog.com do not drop it; static and array before the catch-all.
+		{ source: "/ingest/static/:path*", destination: `${assetsHost}/static/:path*` },
+		{ source: "/ingest/array/:path*", destination: `${assetsHost}/array/:path*` },
+		{ source: "/ingest/:path*", destination: `${ingestHost}/:path*` },
 	],
+	// PostHog's endpoints end in a slash; do not redirect them.
+	skipTrailingSlashRedirect: true,
 	// RFC 8288 Link headers advertising machine-readable representations to agents.
 	headers: async () => [
 		// Baseline security headers applied to every route.

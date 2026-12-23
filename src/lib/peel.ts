@@ -34,6 +34,8 @@ export type StickerPlacement = {
 /** Which line the cue shows. */
 export type Cue = "idle" | "held" | "keyboard" | "middle"
 
+export type PeelInput = "mouse" | "touch" | "keyboard"
+
 export type StickerFrame = {
 	id: string
 	imageSource: string
@@ -155,6 +157,7 @@ export class PeelEngine {
 	private calm = false
 	private cue: Cue = "idle"
 	private listener: ((snapshot: BoardSnapshot) => void) | null = null
+	private peelListener: ((stickerId: string, input: PeelInput) => void) | null = null
 
 	constructor(placements: StickerPlacement[]) {
 		this.stickers = placements.map(buildSticker)
@@ -176,10 +179,19 @@ export class PeelEngine {
 		}
 	}
 
+	/** Called once each time a sticker comes off the board, by pointer or by keyboard. */
+	onPeelOff(listener: (stickerId: string, input: PeelInput) => void) {
+		this.peelListener = listener
+		return () => {
+			this.peelListener = null
+		}
+	}
+
 	destroy() {
 		cancelAnimationFrame(this.frameId)
 		this.frameId = 0
 		this.listener = null
+		this.peelListener = null
 	}
 
 	snapshot(): BoardSnapshot {
@@ -327,6 +339,7 @@ export class PeelEngine {
 				sticker.foldTarget = [0, 0]
 				sticker.order = ++this.topOrder
 				sticker.moved = true
+				this.peelListener?.(sticker.id, "keyboard")
 				this.say("keyboard")
 				this.run()
 			}
@@ -487,6 +500,7 @@ export class PeelEngine {
 		sticker.tilt = 0
 		sticker.tiltVelocity = 0
 		sticker.moved = true
+		this.peelListener?.(sticker.id, sticker.pressTouch ? "touch" : "mouse")
 		this.say("held")
 		this.run()
 	}

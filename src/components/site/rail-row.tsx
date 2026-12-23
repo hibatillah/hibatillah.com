@@ -24,6 +24,7 @@ export function RailRow({
 		<Link
 			href={href}
 			aria-current={active ? "page" : undefined}
+			data-ph-capture-attribute-rail-link={href}
 			className={cn(
 				"flex items-baseline gap-4 rounded-[10px] px-2.5 py-[3px] text-sm/5 outline-none hover:bg-foreground/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50",
 				active && "bg-foreground/[0.04]",

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 
+import { trackEvent } from "@/lib/analytics"
 import { type Cue, PeelEngine, type PointerInput } from "@/lib/peel"
 import { type BoardLayout, BOARDS } from "@/lib/stickers"
 
@@ -38,9 +39,13 @@ export function StickerBoard({ layout }: { layout: BoardLayout }) {
 		updateCalm()
 		reducedMotion.addEventListener("change", updateCalm)
 		const unsubscribe = engine.subscribe(setSnapshot)
+		const stopPeelEvents = engine.onPeelOff((sticker, input) =>
+			trackEvent("sticker_peeled", { sticker, input }),
+		)
 		return () => {
 			reducedMotion.removeEventListener("change", updateCalm)
 			unsubscribe()
+			stopPeelEvents()
 			engine.destroy()
 		}
 	}, [engine])
@@ -92,7 +97,13 @@ export function StickerBoard({ layout }: { layout: BoardLayout }) {
 			<div className="a2-sticker-cue">
 				<p role="status">{CUES[snapshot.cue]}</p>
 				{snapshot.moved ? (
-					<button type="button" onClick={() => engine.reset()}>
+					<button
+						type="button"
+						onClick={() => {
+							engine.reset()
+							trackEvent("stickers_reset")
+						}}
+					>
 						Put stickers back
 					</button>
 				) : null}

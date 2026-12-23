@@ -29,7 +29,13 @@ export function NowPlayingView({ listening }: { listening: Listening }) {
 					{track.artists} · {track.album}
 				</span>
 			</div>
-			<a href={track.spotifyUrl} target="_blank" rel="noreferrer" className="a2-spotify-link">
+			<a
+				href={track.spotifyUrl}
+				target="_blank"
+				rel="noreferrer"
+				className="a2-spotify-link"
+				data-ph-capture-attribute-music={listening.state}
+			>
 				<img
 					src="/brand/spotify-full-logo-black.svg"
 					alt="Spotify"

@@ -1,5 +1,3 @@
-import { Analytics } from "@vercel/analytics/next"
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import { VercelToolbar } from "@vercel/toolbar/next"
 import { MotionConfig } from "motion/react"
 import type { Metadata, Viewport } from "next"
@@ -33,9 +31,6 @@ const calloveya = localFont({
 /** react-grab runs in development, and in a production build only when NEXT_PUBLIC_REACT_GRAB is "true" (read at build time). */
 const loadReactGrab =
 	process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_REACT_GRAB === "true"
-
-// Live site only: in dev the beacon fails CORS on every page, and preview visits would skew the analytics.
-const loadCloudflareBeacon = process.env.VERCEL_ENV === "production"
 
 export const metadata: Metadata = {
 	title: {
@@ -95,15 +90,6 @@ export default function RootLayout({
 					<Provider>
 						{children}
 						<Toaster />
-						<Analytics />
-						<SpeedInsights />
-						{loadCloudflareBeacon && (
-							<Script
-								src="https://static.cloudflareinsights.com/beacon.min.js"
-								data-cf-beacon='{"token": "95733bfa7c5a497ab02dbf9fcf2b6327"}'
-								defer
-							/>
-						)}
 						{loadReactGrab && (
 							<Script
 								src="//unpkg.com/react-grab/dist/index.global.js"
