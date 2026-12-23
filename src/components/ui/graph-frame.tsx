@@ -255,6 +255,7 @@ function Graph({
 					className,
 				)}
 				data-frame={frame}
+				data-slot="graph"
 				{...props}
 			>
 				{title ? (

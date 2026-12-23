@@ -479,6 +479,20 @@
 		--typeset-size: 1em;
 		--typeset-leading: 1.75;
 		--typeset-flow: 1.25em;
+		/* Body text is 1rem at every width; Typeset's default is 1.125 times larger on phones. */
+		font-size: var(--typeset-size);
+
+		/* The base p rule in globals.css sets the small UI text size, so page text takes Typeset's back. */
+		& :is(p, li):not(:where([data-slot] *, .not-typeset, .not-typeset *)) {
+			font-size: inherit;
+			line-height: inherit;
+			color: var(--typeset-muted);
+		}
+
+		/* Figures use a 12px font, so an em margin on them comes out too small. */
+		& > [data-slot="graph"]:not(:first-child) {
+			margin-block-start: 1.5rem;
+		}
 
 		& h1:not(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *) {
 			font-size: 1.5em;

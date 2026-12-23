@@ -170,7 +170,7 @@ All neutrals have chroma 0.
 - **Geist Mono** carries code, dates and uppercase micro-labels. Rail section labels and rail dates are `font-mono text-xs uppercase`.
 - **Calloveya** (`display`) is reserved for a wordmark. It is unused right now. Never use it for body, UI, or component text.
 
-Rendered prose (MDX, markdown) uses shadcn Typeset: `src/app/typeset.css` plus the `typeset-portfolio` preset, which sets Geist for body and headings, Geist Mono for code, `1.75` leading and `1.25em` flow, and overrides `h1` to `1.5em`. The other heading sizes and weights in the table below are Typeset defaults.
+Rendered prose (MDX, markdown) uses shadcn Typeset: `src/app/typeset.css` plus the `typeset-portfolio` preset, which sets Geist for body and headings, Geist Mono for code, `1.75` leading and `1.25em` flow, and overrides `h1` to `1.5em`. Body text is `1rem` at every width, in `muted-foreground`; headings are `foreground`. Figures keep their own type and sit `1.5rem` below the text. The other heading sizes and weights in the table below are Typeset defaults.
 
 `h6` is the outlier: uppercase, `0.08em` tracking, used as a section eyebrow rather than a reading heading. `body-sm` is also the scale uppercase mono eyebrows sit at.
 

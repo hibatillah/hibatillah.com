@@ -79,7 +79,7 @@ Figures in MDX come from two sources:
 ### UI components
 
 - `src/components/ui/` — shadcn-style primitives (built on **Base UI** `@base-ui/react`, not Radix). Custom SVG icon components live under `src/components/ui/svgs/`.
-- `src/mdx-components.tsx` — MDX component map. The wrapper is `div.mdx-content` inside a borderless `GraphFrameProvider`. `ImageFrame`, `ImageFrameGrid` and `TextLink` are placeholder stand-ins until no page uses them. Headings render as plain tags (no self-anchors).
+- `src/mdx-components.tsx` — MDX component map. The wrapper is `div.mdx-content.typeset.typeset-portfolio` around a borderless `GraphFrameProvider`. `ImageFrame`, `ImageFrameGrid` and `TextLink` are placeholder stand-ins until no page uses them. Headings render as plain tags (no self-anchors).
 - **Motion** (`motion/react`) drives the mdxcn figure animations, under a root `MotionConfig reducedMotion="user"`. `@/lib/animations` is imported only by `ui/card.tsx`, which no page uses.
 - Theme switching via `@ecosy/next-themes` (a React 19-compatible fork).
 
@@ -118,7 +118,7 @@ Beyond search SEO, the site exposes machine-readable representations for autonom
 - **Cache Components** (`cacheComponents` + `partialPrefetching`, Rust React Compiler, `agentUpgrade: "security"` in `next.config.ts`): dynamic data must sit behind `"use cache"` or `<Suspense>`, and detail pages declare `generateStaticParams`. Flags render through `isProjectVisible`/`is*Visible` in `src/flags.ts`, which read Global Config via a cached (`cacheLife("minutes")`) helper — never call `flag()` while rendering (it reads headers). The `flag()` definitions only feed the Toolbar discovery route, so Toolbar overrides do not change rendered pages.
 - Flags read booleans via `@vercel/global-config` (the renamed Edge Config).
 - **Analytics** is PostHog only (Vercel Analytics, Speed Insights and the Cloudflare beacon were removed). `src/instrumentation-client.ts` calls `posthog.init` only when `NEXT_PUBLIC_POSTHOG_KEY` is set and `NEXT_PUBLIC_VERCEL_ENV` is `production`, so dev and previews send nothing. It runs cookieless (`cookieless_mode: "always"`, no person profiles, no replay) and goes through the `/ingest` rewrites in `next.config.ts` (hosts in `src/lib/posthog-hosts.ts`, `NEXT_PUBLIC_POSTHOG_HOST` for the EU region). Autocapture, heatmaps, exceptions and web vitals are on. Named events go through the typed `trackEvent` in `src/lib/analytics.ts` (`sticker_peeled`, `stickers_reset`, `theme_changed`); links carry `data-ph-capture-attribute-*` properties (`rail-link`, `social`, `music`) instead, so server components need no client code.
-- Prose styling: shadcn Typeset lives in `src/app/typeset.css` (preset `typeset-portfolio`, values from `DESIGN.md`). It is imported but not yet applied to the MDX `Wrapper`.
+- Prose styling: shadcn Typeset lives in `src/app/typeset.css` (preset `typeset-portfolio`, values from `DESIGN.md`). The MDX wrapper applies it, so page text needs no classes. Figures opt out through `data-slot="graph"` on the `Graph` root; a new non-prose component in MDX needs a `data-slot` or `not-typeset` too.
 - React Compiler is enabled (`reactCompiler: true` in `next.config.ts`) — avoid manual `useMemo`/`useCallback`.
 - `better-all` is available for concurrent async with named keys, but chaining `this.$.foo` between named tasks currently breaks the type inference — extract downstream work outside the `all({})` block instead.
 - Path alias `@/` maps to `src/`. Always use `@/` imports, never relative `../` paths.
