@@ -6,6 +6,9 @@ import profile from "@/contents/profile.json"
 import { getContentByCategory, getContentData } from "@/lib/contents"
 import { Education } from "@/lib/types"
 
+// Every page is prerendered, so a navigation waits only briefly; that beats flashing a <Suspense> skeleton.
+export const instant = false
+
 export async function generateStaticParams() {
 	const items = await getContentByCategory<Education>("edu")
 	return items.map(({ slug }) => ({ slug }))

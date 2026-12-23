@@ -1,5 +1,7 @@
 import type { MDXComponents } from "mdx/types"
 
+// Loads the MDX figures with the page: reached only through the dynamic MDX import, they fail `instant` validation in dev.
+import "@/mdx-components"
 import { LayeredFigure } from "@/components/layered-figure"
 import { figureFor } from "@/lib/site-index"
 
