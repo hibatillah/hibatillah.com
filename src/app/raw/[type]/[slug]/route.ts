@@ -12,7 +12,8 @@ export async function GET(
 	const { type, slug } = await params
 	const category = TYPE_TO_CATEGORY[type]
 
-	if (!category) {
+	// The slug becomes part of a file path, so anything but a plain slug (`../`, `./`) is refused.
+	if (!category || !/^[a-z0-9-]+$/.test(slug)) {
 		return new Response("Not found", { status: 404 })
 	}
 
