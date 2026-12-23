@@ -2,17 +2,9 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
 import { isProjectVisible } from "@/flags"
-import { ContentCategory } from "@/lib/types"
+import { TYPE_TO_CATEGORY } from "@/lib/known-slugs"
 
-// URL segment → content directory. Reached via the `*.md` rewrites in next.config.ts.
-const TYPE_TO_CATEGORY: Record<string, ContentCategory> = {
-	project: "projects",
-	work: "work",
-	edu: "edu",
-	writing: "writings",
-}
-
-// Serves raw MDX (frontmatter + prose, imports stripped) as text/markdown for agents.
+// Serves raw MDX (frontmatter + prose, imports stripped) as text/markdown for agents. Reached via the `*.md` rewrites in next.config.ts.
 export async function GET(
 	_request: Request,
 	{ params }: { params: Promise<{ type: string; slug: string }> },

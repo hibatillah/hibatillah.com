@@ -1,10 +1,23 @@
+import { readdirSync } from "node:fs"
+
 import createMDX from "@next/mdx"
 import type { NextConfig } from "next"
 
 import profile from "./src/contents/profile.json"
 import { assetsHost, ingestHost } from "./src/lib/posthog-hosts"
 
+/** Slugs per content folder, read once at build time for `src/lib/known-slugs.ts`. */
+const contentSlugs = Object.fromEntries(
+	["edu", "work", "projects", "writings"].map((category) => [
+		category,
+		readdirSync(`src/contents/${category}`)
+			.filter((file) => file.endsWith(".mdx"))
+			.map((file) => file.replace(/\.mdx$/, "")),
+	]),
+)
+
 const nextConfig: NextConfig = {
+	env: { CONTENT_SLUGS: JSON.stringify(contentSlugs) },
 	pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
 	reactCompiler: true,
 	cacheComponents: true,

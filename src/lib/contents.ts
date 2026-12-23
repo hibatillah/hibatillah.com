@@ -3,6 +3,9 @@
 import fs from "fs"
 import path from "path"
 
+import { notFound } from "next/navigation"
+
+import { isKnownSlug } from "./known-slugs"
 import { ContentCategory, MDXContent } from "./types"
 
 const regex = /\.mdx$/i
@@ -36,6 +39,8 @@ export async function getContentData<T>(
 		)
 		return { Content, data: data as T }
 	} catch {
+		// Only a slug with no file is a 404; a page that fails to load stays an error.
+		if (!isKnownSlug(category, slug)) notFound()
 		throw new Error(`Content not found: ${category}/${slug}`)
 	}
 }

@@ -101,6 +101,10 @@ The root `metadata` in `src/app/layout.tsx` uses a title template: `{ default: p
 - **`robots.txt`** (`src/app/robots.txt/route.ts`, a hand-built route handler — **not** the `robots.ts` metadata file, which can't emit a `Content-Signal:` line) — allow-all plus an explicit `aiCrawlers` allow-list (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) welcoming answer engines by name; sets `host`, links `sitemap.xml`, and declares Content Signals (`Content-Signal: search=yes, ai-input=no, ai-train=no`) per [contentsignals.org](https://contentsignals.org).
 - **`sitemap.ts`** — home + every detail route, URLs built from frontmatter `slug`. (Note: `llms.txt` and the `.md` endpoints are deliberately **not** in the sitemap — `llms.txt` is a root-convention file like `robots.txt`, and the `.md` routes are alternate representations of pages already listed.)
 
+### Unknown detail URLs
+
+`src/proxy.ts` answers 404 for a `/project|work|edu|writing/<slug>` with no MDX file, because with Cache Components `notFound()` inside a page still returns 200. The slug list is `CONTENT_SLUGS`, written into the build by `next.config.ts` and read through `src/lib/known-slugs.ts`. In dev the proxy skips the check, so a new MDX file works without a restart. The proxy also redirects a trailing slash on these routes, since `skipTrailingSlashRedirect` (needed by PostHog) turns off Next's redirect.
+
 ### Agent & LLM accessibility
 
 Beyond search SEO, the site exposes machine-readable representations for autonomous agents:
