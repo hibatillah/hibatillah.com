@@ -48,6 +48,20 @@ export default defineConfig({
 			},
 		},
 		{
+			// Satori drops `tw` font-family and letter-spacing classes, so the OG renderer sets them inline (see AGENTS.md)
+			files: ["src/lib/og.tsx"],
+			rules: {
+				"shadcn/no-inline-styles": "off",
+			},
+		},
+		{
+			// Tick and series classes come from toneClass/seriesTone in graph-motion.ts, which return static strings
+			files: ["src/components/graph-*.tsx"],
+			rules: {
+				"shadcn/require-static-classes": "off",
+			},
+		},
+		{
 			// Frame transforms and Satori `tw` need arbitrary values
 			files: ["src/components/image-frame.tsx", "src/lib/og.tsx"],
 			rules: {

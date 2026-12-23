@@ -15,7 +15,7 @@ import {
 	nestedList,
 	textOf,
 } from "@/components/ui/graph-frame"
-import { DIM_OPACITY, fadeUp, graphViewport, staggerList } from "@/lib/graph-motion"
+import { fadeUp, graphViewport, staggerList } from "@/lib/graph-motion"
 import { cn } from "@/lib/utils"
 
 type TreeNode = {
@@ -132,8 +132,9 @@ function GraphTree({ title, nodes, children, corner, frame, className }: GraphTr
 						return (
 							<motion.li
 								key={row.key}
-								className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6"
-								style={dim ? { opacity: DIM_OPACITY } : undefined}
+								// Dims the cells, not the row: the row's own opacity belongs to the fade-in, which would undo a dim set here.
+								className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 data-dim:*:opacity-40"
+								data-dim={dim || undefined}
 								variants={item}
 							>
 								<span className="whitespace-nowrap">
